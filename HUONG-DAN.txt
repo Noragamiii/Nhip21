@@ -1,5 +1,64 @@
-NHỊP 21 – BẢN 2.4: chạy 5K tới marathon, tập luyện, thiền, giấc ngủ, dinh dưỡng, tập trung
+NHỊP 21 – BẢN 2.6: giao diện mới theo khối, nhân vật 3D dễ thương, thiền, tập luyện, giấc ngủ, sách nói
 ==================================================================================
+BẢN 2.6 – CÓ GÌ MỚI (so với 2.5)
+- GIAO DIỆN MỚI: nền ấm, chữ tròn, thẻ bo tròn nhiều màu. Có linh vật riêng là bạn Mầm (hạt mầm xanh) chào bạn mỗi ngày.
+- HÔM NAY CỦA BẠN: trang đầu chia 3 buổi Sáng / Ban ngày / Tối, mỗi buổi 1–2 thẻ lớn, chạm là bắt đầu ngay:
+  thiền buổi sáng, buổi tập hoặc chạy theo lịch, đứng dậy 2 phút, đọc hoặc nghe sách, thư giãn trước khi ngủ.
+  Làm xong thẻ nào thẻ đó đánh dấu ✓, có thanh tiến độ trong ngày.
+- CẦN BÌNH TĨNH NGAY: một nút trên trang đầu mở 6 bài 1–3 phút cho lúc hoảng, quá tải, lo, giận, khó ngủ.
+- KHÁM PHÁ: 8 ô màu đi thẳng tới Thiền, Hít thở, Ngủ ngon, Tập luyện, Chạy bộ, Tập trung, Ăn uống, Sách nói.
+- GỌN HƠN: phần chi tiết (vận động, nước và ăn uống, việc cần làm, gợi ý, giấc ngủ, tuần này, thành tích) gói thành
+  các khối, mỗi khối một dòng tóm tắt, chạm để mở. Danh sách mẹo dài cũng thu gọn lại. App nhớ khối bạn đang mở.
+- THÀNH TÍCH: 12 huy hiệu cho sự đều đặn (thiền liền ngày, số buổi tập, km chạy, giờ đọc, thẻ thiền).
+- NHÂN VẬT 3D MỚI: thay người mẫu cũ bằng bạn nhỏ có mặt, tóc, áo quần, tay chân tròn; vùng cơ đang làm việc tô màu cam vàng.
+  Vẫn xoay được, xem chậm được, tư thế giữ nguyên độ chính xác.
+Mọi tính năng của bản 2.5 bên dưới vẫn giữ nguyên. Dữ liệu cũ không mất khi cập nhật.
+
+BẢN 2.5 – CÓ GÌ MỚI
+==================================================================================
+HÌNH 3D CHO 135 ĐỘNG TÁC (thay ảnh động cũ bị sai tư thế)
+- Người mẫu 3D có khớp thật: gối, khuỷu chỉ gập đúng chiều; tay chân chống sàn, nắm xà không trượt.
+- Phần cơ đang làm việc tô màu vàng. Chạm hình để xem lớn: kéo ngang để xoay, chọn góc Nghiêng / Bên cạnh /
+  Phía trước / Phía sau, bấm "Chậm" để xem chậm.
+
+ĐỔI BÀI TƯƠNG ĐƯƠNG
+- Từng bài: chạm hình bài tập > "Đổi sang bài tương đương" (dễ hơn / tương đương / khó hơn, ghi rõ không nhảy,
+  tay không, làm được ở văn phòng). Chọn "Chỉ hôm nay" hoặc "Từ giờ luôn đổi". Đang tập: nút "Đổi bài".
+- Cả buổi: nút "Đổi" cạnh buổi trong Lịch, hoặc "Đổi buổi" ở thẻ Hôm nay: đổi nhóm bài, kiểu tập, độ dài,
+  hoặc "Bản êm" không bật nhảy (chung cư, đau gối, tập khuya).
+- Thêm 13 bài mới làm lựa chọn thay thế: squat chân rộng, chùng chân tại chỗ, bước lên bậc, chống đẩy tường,
+  plank chống gối, gập bụng, squat vươn tay không nhảy, trượt băng bước…
+
+LỊCH LINH HOẠT: BUỔI BỊ LỠ VÀ CƯỜNG ĐỘ
+- Hôm nay > "Buổi bị lỡ, HLV xếp lại": chọn lý do (Bận việc, Ngủ quên, Quên, Mệt ốm, Đau, Không cần bù).
+- Bận / ngủ quên / quên: bù khoảng một nửa, chia khối 4–6 phút gắn vào các buổi cùng loại trong 7 ngày tới.
+  Không đặt khối bù chân vào hôm trước buổi chạy dài. Bài bỏ qua giữa buổi vì hết giờ cũng được bù chút ít.
+- Mệt / ốm: không bù, vài buổi sau nhẹ hơn 10%. Đau: chọn vùng (gối, lưng dưới, vai, cổ tay, cổ chân),
+  7 ngày tới tự tránh bài làm đau chỗ đó.
+- Nghỉ 7–13 ngày: buổi đầu quay lại 85%; nghỉ từ 14 ngày: 75%, tăng dần qua 3 buổi.
+- Kết hợp cảm giác Nhẹ / Vừa / Khó / Quá sức cuối buổi như trước. Cài đặt ở Vận động > Lịch > "Lịch linh hoạt".
+
+THIỀN KIỂU HEADSPACE
+- Tâm trí > Thiền: thẻ "Hôm nay" gợi ý bài hợp lúc này, "Hành trình Tâm Sáng" 6 chặng có bài dẫn
+  (dựa trên bộ thẻ Dharma / sách The Mind Illuminated), mỗi chặng có mục tiêu, trở ngại, dấu hiệu xong chặng.
+- Thiền tự do có chuông giữa giờ, kệ nhạc thiền (máy tự tạo, không cần mạng).
+- Từ điển thiền 53 thuật ngữ tiếng Việt và thẻ ôn ngắt quãng.
+
+GIỌNG ĐỌC THU SẴN (giọng nữ miền Bắc, đọc chậm cho thiền)
+- Có trong file Nhip21-giong-doc.zip (khoảng 10 MB, hơn 500 đoạn). Không có gói này app vẫn dùng giọng của máy.
+- Cách dễ nhất: đưa file zip vào iPhone (iCloud Drive, AirDrop, Zalo, email…), mở app > Tâm trí > Thiền >
+  kéo xuống "Âm thanh và giọng đọc" > "Nạp gói giọng đọc (.zip)" > chọn file. Lưu trong máy, dùng cả khi không mạng.
+- Hoặc upload thư mục "voice" lên repo nhip-21 trên GitHub (GitHub nhận tối đa 100 file mỗi lần, nên chia vài lần).
+- Giọng tạo bằng mô hình Valtec TTS (giấy phép CC BY-NC 4.0: chỉ dùng cá nhân, không thương mại).
+
+SÁCH NÓI GIỌNG BOOKAHOLIC
+- Tập trung > Đọc & học > "Sách nói: giọng Bookaholic": 14 cuốn trên radiosach.com. Bấm Nghe để mở sách,
+  nghe xong quay lại app ghi phút (app cũng tự hỏi khi bạn quay lại). Phút nghe tính vào mục tiêu đọc.
+- App chỉ mở trang Radio Sách, không tải hay lưu âm thanh của trang đó.
+- Thêm danh sách sách bồi bổ thân và tâm, nút "Tìm" để tìm sách nói tương ứng.
+
+==================================================================================
+
 
 ĐÃ CÓ APP TRÊN GITHUB TỪ BẢN CŨ? (cập nhật, giữ nguyên dữ liệu)
 1. Vào github.com, mở repo nhip-21 > Add file > Upload files.
