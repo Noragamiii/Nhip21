@@ -1,7 +1,7 @@
-// Nhịp 21 bản 2.6.1: mở được khi không có mạng; có mạng thì luôn lấy bản mới nhất.
+// Nhịp 21 bản 2.7: mở được khi không có mạng; có mạng thì luôn lấy bản mới nhất.
 // Giọng đọc thu sẵn (thư mục voice/) lấy từ bộ nhớ máy trước, không có mới tải; gói giọng nạp từ file nằm trong bộ nhớ riêng, không bị xóa khi cập nhật app.
 // Sửa cho iPhone/Safari: file âm thanh phải trả lời được yêu cầu Range (206 Partial Content).
-const C = 'nhip21-v9', V = 'nhip21-voice';
+const C = 'nhip21-v17', V = 'nhip21-voice';
 const A = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(A)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

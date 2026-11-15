@@ -11,8 +11,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nhịp 21">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#FFF8EF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#181530" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1F1D" media="(prefers-color-scheme: dark)">
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1028,7 +1028,7 @@ details.tipbox > ul.tips{margin:0 10px 10px}
 <script>
 'use strict';
 /* ================= Nhịp 21 v2 — core ================= */
-const APP_VER = '2.6';
+const APP_VER = '2.7.5';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2672,7 +2672,7 @@ function strengthSlots(m, wk){
 }
 function slotItem(m, s){ return s.test ? {kind:'test', key:m + ':test', title:'Kiểm tra thể lực tháng', min:15} : {kind:'workout', key:m + ':' + s.slot, focus:s.focus, min:s.min, title:FOCUS[s.focus].n + ' ' + s.min + ' phút'}; }
 function weekSchedule(m){
-  const p = S.profile, ck = m + '|' + JSON.stringify([p.runDays, p.longDay, S.swaps[m], S.moves[m], S.avail[m]]);
+  const p = S.profile, ck = m + '|' + JSON.stringify([p.runDays, p.longDay, S.swaps[m], S.moves[m], S.avail[m], S.flex && S.flex.carry]);
   if(_sch[ck]) return _sch[ck];
   const wk = weekPlan(m), items = Array.from({length:7}, () => []), byType = {};
   wk.runs.forEach(r => { byType[r.type] = r; });
@@ -2718,6 +2718,12 @@ function weekSchedule(m){
     if(!it){ const i = optional.findIndex(x => x.key === key); if(i >= 0) it = optional.splice(i, 1)[0]; }
     if(it){ const dd = days[mv[key]]; dd.items = dd.items.filter(x => x.kind !== 'rest'); dd.items.push(it); }
   });
+  /* v2.7: buổi dời sang tuần khác (OT, bận) */
+  const CRY = (S.flex && S.flex.carry) || {};
+  Object.keys(CRY).forEach(key => { const c = CRY[key];
+    if(key.split(':')[0] === m){ days.forEach(dd => { const i = dd.items.findIndex(x => x.key === key); if(i >= 0){ dd.items.splice(i, 1); if(!dd.items.length) dd.items.push({kind:'rest', key:null, title:'Nghỉ hẳn', min:0}); } }); const oi = optional.findIndex(x => x.key === key); if(oi >= 0) optional.splice(oi, 1); }
+    if(c.to >= m && c.to <= addDays(m, 6)){ const dd = days[miOf(c.to)]; dd.items = dd.items.filter(x => x.kind !== 'rest'); dd.items.push(Object.assign({}, c.it, {key, carried:c.from, title:c.it.title + ' (dời từ ' + viDate(c.from) + ')'})); }
+  });
   /* buổi ghi thêm ngoài lịch hiện ở đúng ngày */
   const wkKeys = new Set(wk.runs.map(r => r.key));
   days.forEach(dd => { S.logs.filter(l => l.d === dd.d && (!l.planKey || !wkKeys.has(l.planKey)) && !l.slot && ['run','walk','workout','other'].includes(l.kind)).forEach(l => { dd.items = dd.items.filter(x => !(x.kind === 'rest' && !x.busy)); dd.items.push({kind:'log', key:'log:' + l.id, log:l, title:l.title}); }); });
@@ -2734,7 +2740,7 @@ function isDone(it){
 }
 function findItem(key){
   if(!key) return null;
-  if(key.indexOf(':') > 0 && !key.startsWith('log:')){ const m = key.split(':')[0], sc = weekSchedule(m); for(const d of sc.days) for(const it of d.items) if(it.key === key) return it; return sc.optional.find(x => x.key === key) || null; }
+  if(key.indexOf(':') > 0 && !key.startsWith('log:')){ const cr = S.flex && S.flex.carry && S.flex.carry[key], m = cr ? mondayOf(cr.to) : key.split(':')[0], sc = weekSchedule(m); for(const d of sc.days) for(const it of d.items) if(it.key === key) return it; return sc.optional.find(x => x.key === key) || null; }
   const r = findRun(key); return r ? {kind:'run', key, run:r} : null;
 }
 function strengthCount(r){ return S.logs.filter(l => inR(l, r) && l.kind === 'workout' && STRENGTH.includes(l.focus) && (l.min||0) >= 8).length; }
@@ -2883,6 +2889,7 @@ function startSession(meta, items){
   PL.meta = meta; PL.list = [{type:'prep', sec:5, label:'Chuẩn bị'}].concat(items);
   PL.i = 0; PL.paused = false; PL.elapsed = 0; PL.lastTs = Date.now(); PL.finished = false; PL.confirming = false; PL.skips = 0; PL.skipIds = [];
   if(!meta.planMin) meta.planMin = Math.max(1, Math.round(items.reduce((s, x) => s + x.sec, 0) / 60));
+  if(meta.kind === 'workout' && typeof aiCat === 'function' && aiCat(meta.focus)){ AIS().open = {focus:meta.focus, plan:meta.planMin, d:todayStr(), t:Date.now(), done:0}; PL.saveAt = Date.now(); persist(); }
   const pl = $('#player');
   pl.innerHTML = '<div class="pl-fill" id="plFill"></div>' +
     '<div class="pl-top"><div class="pl-seg" id="plSeg">' + PL.list.map(it => '<i style="flex:' + it.sec + ' 1 0"></i>').join('') + '</div>' +
@@ -2961,6 +2968,7 @@ function plPaintTime(){
 function plTick(){
   const now = Date.now();
   if(!PL.paused && !PL.finished) PL.elapsed += now - PL.lastTs;
+  if(S.ai && S.ai.open && !PL.finished && now - (PL.saveAt || 0) > 60000){ PL.saveAt = now; S.ai.open.done = Math.round(PL.elapsed / 60000); persist(); }
   PL.lastTs = now;
   if(PL.paused || PL.finished || PL.confirming) return;
   const rem = (PL.endAt - now) / 1000, s = Math.ceil(rem);
@@ -3020,6 +3028,8 @@ function plClose(){
 }
 function plResume(){ PL.confirming = false; plMainFrame(); paintInterval(); plTogglePause(); }
 function plExit(){
+  try{ const m = PL.meta; if(m && m.kind === 'workout' && !m.aiDone && aiCat(m.focus) && PL.elapsed >= 180000) aiFromPlayer({auto:1}); }catch(e){}
+  if(S.ai && S.ai.open){ delete S.ai.open; persist(); }
   clearInterval(PL.iv); PL.iv = null; wake(false); if(S.profile.workMusic && S.profile.workMusic !== 'off') Mix.stop(1);
   try{ window.speechSynthesis && speechSynthesis.cancel(); }catch(e){}
   $('#player').hidden = true; $('#player').innerHTML = ''; document.body.style.overflow = '';
@@ -3443,7 +3453,7 @@ function speakQueue(text, rate){
     return true;
   }catch(e){ return false; }
 }
-function say(text){ speakQueue(text, Math.max(1, (S.profile && S.profile.voiceRate) || 1)); }
+function say(text){ const r = Math.max(1, (S.profile && S.profile.voiceRate) || 1); return typeof voiceSay === 'function' ? voiceSay(text, r) : speakQueue(text, r); }
 function viVoice(){ return bestVi(); }
 function voiceHelp(){
   const ua = navigator.userAgent || '';
@@ -4320,7 +4330,7 @@ function startCalm(meta, steps){
   cmEnter(); clearInterval(CM.iv); CM.iv = setInterval(cmTick, 250); wake(true);
   voiceUnlock();
   if(meta.kind === 'med' || meta.kind === 'cast'){ bell(); voiceSay((meta.kind === 'cast' ? 'Truyện ngủ. ' : 'Bắt đầu. ') + meta.title + '.'); }
-  else if(meta.kind === 'breath' && S.profile.breathVoice) speakQueue('Chuẩn bị.');
+  else if(meta.kind === 'breath' && S.profile.breathVoice) voiceSay('Chuẩn bị.');
   cmDimSoon();
 }
 function cmEnter(){
@@ -4330,7 +4340,7 @@ function cmEnter(){
     if(orb){ orb.style.transitionDuration = s.sec + 's'; if(sc != null) orb.style.transform = 'scale(' + sc + ')'; }
     $('#cmPhase').textContent = s.label;
     $('#cmCount').textContent = s.cyc ? 'Nhịp ' + s.cyc + ' trên ' + s.of : '';
-    const spoke = s.ph !== 'prep' && S.profile.breathVoice && s.sec >= 2 && speakQueue(BREATH_SAY[s.ph], 1);
+    const spoke = s.ph !== 'prep' && S.profile.breathVoice && s.sec >= 2 && voiceSay(BREATH_SAY[s.ph], 1);
     if(!spoke){ if(s.ph === 'in') softTone(392, 0.5); else if(s.ph === 'out') softTone(294, 0.6); }
   } else if(CM.meta.kind === 'med' || CM.meta.kind === 'cast'){
     const st = $('#cmStep'); if(st) st.textContent = s.text === '…' ? 'Ngồi yên với hơi thở.' : (s.text || 'Ngồi hoặc nằm thoải mái. Bắt đầu nhé.');
@@ -5102,8 +5112,8 @@ function readHtml(){
   let a = '<section class="card"><div class="row" style="gap:16px"><div style="width:84px;flex:none">' + ringSvg(st.today / g, 'var(--focus)', 84, 9) + '</div><div class="grow"><p class="hk-steps">' + st.today + '<small class="muted" style="font-size:1rem"> / ' + g + ' phút</small></p><p class="small muted">đọc hôm nay · chuỗi ' + st.streak + ' ngày</p></div></div>' +
     '<div class="btn-row"><button class="btn primary" data-act="read-now">' + ICON.playS + ' Đọc ' + g + ' phút</button><button class="btn ghost" data-act="read-log">Ghi đã đọc</button></div></section>';
   a += '<section class="sec"><div class="sec-h"><h2>Đang đọc</h2><button class="linkish small" data-act="book-add">Thêm sách</button></div><div class="list">' +
-    (cur.length ? cur.map(b => '<div class="book"><div><h3>' + esc(b.title) + '</h3><p class="small muted">' + (b.pages ? 'Trang ' + (b.cur || 0) + ' / ' + b.pages : 'Chưa ghi số trang') + '</p>' + (b.pages ? '<div class="bar"><i style="width:' + Math.min(100, (b.cur || 0) / b.pages * 100) + '%"></i></div>' : '') + '</div><div class="row"><button class="btn small ghost" data-act="read-now" data-id="' + b.id + '">Đọc</button><button class="x" data-act="book-edit" data-id="' + b.id + '" aria-label="Sửa">⋯</button></div></div>').join('') : '<p class="empty" style="margin:0">Chưa có sách nào. Thêm cuốn bạn đang đọc để app theo dõi số trang.</p>') + '</div></section>';
-  a += listenHtml();
+    (cur.length ? cur.map(b => '<div class="book"><div><h3>' + esc(b.title) + '</h3><p class="small muted">' + (b.kindle ? 'Kindle · đã đọc ' + (b.cur || 0) + '%' : b.pages ? 'Trang ' + (b.cur || 0) + ' / ' + b.pages : 'Chưa ghi số trang') + '</p>' + (b.pages ? '<div class="bar"><i style="width:' + Math.min(100, (b.cur || 0) / b.pages * 100) + '%"></i></div>' : '') + '</div><div class="row"><button class="btn small ghost" data-act="read-now" data-id="' + b.id + '">Đọc</button><button class="x" data-act="book-edit" data-id="' + b.id + '" aria-label="Sửa">⋯</button></div></div>').join('') : '<p class="empty" style="margin:0">Chưa có sách nào. Thêm cuốn bạn đang đọc để app theo dõi số trang.</p>') + '</div></section>';
+  a += mineHtml() + listenHtml();
   if(fin.length) a += '<section class="sec"><div class="sec-h"><h2>Đã đọc xong</h2><span class="aside">' + st.done + ' cuốn</span></div><div class="list pad">' + fin.map(b => '<div class="slot"><span class="kd c-walk"></span><div class="sl-t"><h3>' + esc(b.title) + '</h3><p>Xong ngày ' + viDate(b.done) + '</p></div></div>').join('') + '</div></section>';
   const wkS = S.focusLog.filter(f => f.cat === 'study' && f.d >= st.days[0]), topics = {};
   wkS.forEach(f => { const k = (f.task || 'Học').trim() || 'Học'; topics[k] = (topics[k] || 0) + f.min; });
@@ -5121,12 +5131,13 @@ function readHtml(){
 function openReadLog(bookId, min){
   const cur = S.books.filter(b => !b.done);
   openSheet('Ghi đã đọc', '<label class="field"><span>Sách</span><select id="rdBook"><option value="">Không ghi sách</option>' + cur.map(b => '<option value="' + b.id + '"' + (b.id === bookId ? ' selected' : '') + '>' + esc(b.title) + '</option>').join('') + '</select></label>' +
-    '<div class="two"><label class="field"><span>Số phút</span><input id="rdMin" inputmode="numeric" pattern="[0-9]*" value="' + (min || '') + '"></label><label class="field"><span>Đọc tới trang</span><input id="rdPage" inputmode="numeric" pattern="[0-9]*" placeholder="không bắt buộc"></label></div>' +
+    '<div class="two"><label class="field"><span>Số phút</span><input id="rdMin" inputmode="numeric" pattern="[0-9]*" value="' + (min || '') + '"></label><label class="field"><span>Đọc tới trang (Kindle: %)</span><input id="rdPage" inputmode="numeric" pattern="[0-9]*" placeholder="không bắt buộc"></label></div>' +
     '<label class="check"><input type="checkbox" id="rdDone"> Đọc xong cuốn này</label><div class="btn-col"><button class="btn primary" data-act="read-save">Lưu</button></div>');
 }
 function openBook(id){
   const b = id ? S.books.find(x => x.id === id) : null;
   openSheet(b ? 'Sửa sách' : 'Thêm sách', '<label class="field"><span>Tên sách</span><input id="bkT" value="' + esc(b ? b.title : '') + '"></label><div class="two"><label class="field"><span>Tổng số trang</span><input id="bkP" inputmode="numeric" pattern="[0-9]*" value="' + (b && b.pages || '') + '"></label><label class="field"><span>Đang ở trang</span><input id="bkC" inputmode="numeric" pattern="[0-9]*" value="' + (b && b.cur || '') + '"></label></div>' +
+    '<label class="check"><input type="checkbox" id="bkK"' + (b && b.kindle ? ' checked' : '') + '> Đọc trên Kindle: tính theo % (không cần số trang, ô Đang ở trang ghi %)</label>' +
     '<div class="btn-row"><button class="btn primary" data-act="book-save" data-id="' + (id || '') + '">Lưu</button>' + (b ? '<button class="btn danger" data-act="book-del" data-id="' + id + '">Xóa</button>' : '') + '</div>');
 }
 /* ===== vận động giữa giờ ===== */
@@ -5184,14 +5195,14 @@ Object.assign(ACT, {
   'read-save': () => {
     const bid = $('#rdBook').value || null, min = parseInt($('#rdMin').value, 10) || 0, pg = parseInt($('#rdPage').value, 10) || 0, b = S.books.find(x => x.id === bid);
     if(!min && !pg){ toast('Nhập số phút hoặc trang.'); return; }
-    let pages = 0; if(b && pg){ pages = Math.max(0, pg - (b.cur || 0)); b.cur = pg; b.u = Date.now(); }
+    let pages = 0; if(b && pg){ if(b.kindle){ b.cur = Math.min(100, pg); } else { pages = Math.max(0, pg - (b.cur || 0)); b.cur = pg; } b.u = Date.now(); if(b.kindle && b.cur >= 100 && !b.done) b.done = todayStr(); }
     if(b && $('#rdDone').checked){ b.done = todayStr(); if(b.pages) b.cur = b.pages; }
     const last = S.focusLog.slice(-1)[0];
     S.readLog.push({id:uid(), d:todayStr(), t:Date.now(), min, pages, book:bid, fid: last && last.cat === 'read' && Date.now() - last.t < 3600000 ? last.id : null});
     persist(); closeSheet(); renderAll(); toast(b && b.done ? 'Chúc mừng, đọc xong “' + b.title + '”!' : 'Đã ghi ' + (min ? min + ' phút' : '') + (pages ? ' ' + pages + ' trang' : '') + '.');
   },
   'book-add': () => openBook(null), 'book-edit': b => openBook(b.dataset.id),
-  'book-save': b => { const t = ($('#bkT').value || '').trim(); if(!t){ toast('Nhập tên sách.'); return; } const id = b.dataset.id, P = parseInt($('#bkP').value, 10) || 0, C = parseInt($('#bkC').value, 10) || 0; if(id){ const x = S.books.find(y => y.id === id); Object.assign(x, {title:t, pages:P, cur:C, u:Date.now()}); } else S.books.push({id:uid(), title:t.slice(0, 120), pages:P, cur:C, start:todayStr(), done:null, t:Date.now(), u:Date.now()}); persist(); closeSheet(); renderAll(); },
+  'book-save': b => { const t = ($('#bkT').value || '').trim(); if(!t){ toast('Nhập tên sách.'); return; } const id = b.dataset.id, K = $('#bkK') && $('#bkK').checked, P = K ? 100 : (parseInt($('#bkP').value, 10) || 0), C = K ? Math.min(100, parseInt($('#bkC').value, 10) || 0) : (parseInt($('#bkC').value, 10) || 0); if(id){ const x = S.books.find(y => y.id === id); Object.assign(x, {title:t, pages:P, cur:C, kindle:!!K, u:Date.now()}); } else S.books.push({id:uid(), title:t.slice(0, 120), pages:P, cur:C, kindle:!!K, start:todayStr(), done:null, t:Date.now(), u:Date.now()}); persist(); closeSheet(); renderAll(); },
   'book-del': b => { S.books = S.books.filter(x => x.id !== b.dataset.id); persist(); closeSheet(); renderAll(); },
   'desk-place': b => { UI.deskPlace = b.dataset.v; renderAll(); },
   'start-snack': b => { const sn = SNACKS.find(x => x.id === b.dataset.s); if(!sn) return; const w = buildSnack(sn); startSession({kind:'snack', title:sn.n, focus:'snack'}, w.items); }
@@ -5331,7 +5342,7 @@ function workCardHtml(it){
   return '<div class="run' + (done ? ' is-done' : '') + '"><div class="run-top"><span class="tag t-' + cat + '">' + CATN[cat] + '</span><span class="run-km big">' + P.min + (P.min !== it.min ? '<small class="muted">/' + it.min + '</small>' : '') + ' phút</span></div>' +
     '<h3>' + esc(F.n) + (it.addon ? ', sau buổi chạy' : '') + (it.ov ? ' <span class="tag t-extra">đã đổi</span>' : '') + (it.quiet ? ' <span class="tag t-rec">bản êm</span>' : '') + '</h3><p class="small">' + esc(F.d) + '</p>' + (!done && P.why.length ? '<p class="adapt">HLV chỉnh: ' + esc(P.why.join('; ')) + '.</p>' : '') + (!done && w.flex ? '<p class="adapt">Phần bù +' + w.flex.min + ' phút: ' + esc(FOCUS[w.flex.focus].n.toLowerCase()) + (w.flex.why === 'skip' ? ' (bài bỏ qua hôm ' + viDate(w.flex.from) + ')' : ' (lỡ hôm ' + viDate(w.flex.from) + ', ' + (MISS_WHY[w.flex.why] || 'bận').toLowerCase() + ')') + '.</p>' : '') +
     '<div class="row" style="gap:6px;margin-top:10px;overflow-x:auto">' + ids.slice(0, 6).map(id => '<button class="fig" data-act="ex-open" data-id="' + id + '" style="width:66px;height:56px;flex:none;border:0;padding:0;cursor:pointer" aria-label="' + esc(EX[id].n) + '">' + Anim.svg(id, false) + '</button>').join('') + '</div>' +
-    '<div class="run-act">' + (done ? OK : '<button class="btn small primary" data-act="slot-start" data-key="' + it.key + '">' + ICON.playS + ' Bắt đầu</button>' + (P.min > 8 ? '<button class="btn small ghost" data-act="slot-lite" data-key="' + it.key + '">Về muộn, mệt: bản 8 phút nhẹ</button>' : '') + '<button class="btn small ghost" data-act="slot-swap" data-key="' + it.key + '">Đổi buổi</button>') + '</div></div>';
+    '<div class="run-act">' + (done ? OK : '<button class="btn small primary" data-act="slot-start" data-key="' + it.key + '">' + ICON.playS + ' Bắt đầu</button>' + (P.min > 8 ? '<button class="btn small ghost" data-act="slot-lite" data-key="' + it.key + '">Về muộn, mệt: bản 8 phút nhẹ</button>' : '') + '<button class="btn small ghost" data-act="ot-open">OT, thức khuya: dời buổi</button>' + '<button class="btn small ghost" data-act="slot-swap" data-key="' + it.key + '">Đổi buổi</button>') + '</div></div>';
 }
 /* ===== Hôm nay ===== */
 function healthToday(){ return S.health[todayStr()] || null; }
@@ -5433,7 +5444,7 @@ function openDay(d){
   const movable = day.items.filter(it => it.key && it.kind !== 'log' && !isDone(it));
   openSheet(MI_LONG[miOf(d)] + ' ' + viDate(d),
     '<div class="list pad">' + day.items.map(it => slotHtml(it)).join('') + '</div>' +
-    (movable.length ? '<div class="field"><span>Dời từng buổi sang ngày khác</span>' + movable.map(it => '<div style="margin-top:8px"><p class="small" style="font-weight:600">' + esc(it.run ? it.run.title : it.title) + '</p><div class="chips" style="margin-top:4px">' + [0,1,2,3,4,5,6].filter(i => i !== miOf(d)).map(i => '<button class="chip mini" data-act="move" data-m="' + m + '" data-k="' + it.key + '" data-v="' + i + '">' + MI_SHORT[i] + ' ' + viDate(addDays(m, i)) + '</button>').join('') + '</div></div>').join('') + '</div>' : '') +
+    (movable.length ? '<div class="field"><span>Dời từng buổi sang ngày khác</span>' + movable.map(it => '<div style="margin-top:8px"><p class="small" style="font-weight:600">' + esc(it.run ? it.run.title : it.title) + '</p><div class="chips" style="margin-top:4px">' + [0,1,2,3,4,5,6].filter(i => i !== miOf(d)).map(i => '<button class="chip mini" data-act="move" data-m="' + m + '" data-k="' + it.key + '" data-v="' + i + '">' + MI_SHORT[i] + ' ' + viDate(addDays(m, i)) + '</button>').join('') + '</div>' + (it.kind === 'workout' ? carryChipsHtml(it, d) : '') + '</div>').join('') + '</div>' : '') +
     '<div class="field"><span>Hoặc đổi cả ngày với</span><div class="chips">' + [0,1,2,3,4,5,6].filter(i => i !== miOf(d)).map(i => '<button class="chip mini" data-act="swap" data-m="' + m + '" data-a="' + miOf(d) + '" data-b="' + i + '">' + MI_SHORT[i] + '</button>').join('') + '</div></div>' +
     '<div class="btn-row sec"><button class="btn small primary" data-act="log-run">' + ICON.plus + ' Ghi hoạt động cho ngày này</button>' + (sc.swapped || sc.moved ? '<button class="linkish small" data-act="unswap" data-m="' + m + '">Trả lịch tuần về như cũ</button>' : '') + '</div>');
   const dt = $('#rlDate'); if(dt) dt.value = d;
@@ -5654,7 +5665,7 @@ Object.assign(ACT, {
   'work-music': b => { S.profile.workMusic = b.dataset.v; if(b.dataset.v !== 'off') S.profile.lastWorkMusic = b.dataset.v; persist(); b.parentNode.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === b))); if(b.dataset.v !== 'off') previewSound(b.dataset.v); else Mix.stop(0.5); },
   'sound-start': b => { const k = b.dataset.k || previewK || S.profile.calmSound || 'rain'; startSound(k === 'off' ? 'rain' : k, +b.dataset.m); },
   'own-del': b => { MediaDB.del('f', b.dataset.id).then(loadOwn).then(() => { ['calmSound','focusSound','sleepSound','workMusic'].forEach(k => { if(S.profile[k] === 'own:' + b.dataset.id) S.profile[k] = 'off'; }); persist(); renderAll(); toast('Đã xóa file nhạc.'); }); },
-  'voice-test': () => { if(!speakQueue('Hít vào thật chậm. Thở ra thật dài. Mình đang ở đây, với hơi thở này.')) toast(S.profile.voice ? 'Máy chưa có giọng tiếng Việt.' : 'Bật “Đọc hướng dẫn” trước nhé.'); },
+  'voice-test': () => { voiceUnlock(); if(!voiceSay('Hít vào thật chậm. Thở ra thật dài. Mình đang ở đây, với hơi thở này.')) toast(S.profile.voice ? 'Máy chưa có giọng tiếng Việt.' : 'Bật “Đọc hướng dẫn” trước nhé.'); },
   'voice-rate': b => { S.profile.voiceRate = +b.dataset.v; persist(); b.parentNode.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === b))); speakQueue('Tốc độ đọc như thế này.'); },
   'cm-snd-toggle': () => { const p = $('#cmSnd'); if(p) p.hidden = !p.hidden; },
   'cm-snd': b => { const k = b.dataset.v; if(CM.meta.kind === 'sound' || CM.meta.sleep) CM.meta.sound = k; else { S.profile.calmSound = k; persist(); } b.closest('.cm-snd').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === b))); ambStart(k); if(CM.paused) ambPause(true); }
@@ -6205,6 +6216,8 @@ function aiRecord(r){
   else if(r.rpe >= 9){ d = -0.08; why = 'bạn thấy quá sức'; }
   else if(r.rpe >= 7 && r.skips >= 2){ d = -0.05; why = 'khó và bỏ qua vài bài'; }
   else if(r.why === 'time' || r.why === 'tired'){ d = 0; }
+  else if(!r.why && !r.rpe && c < 0.9){ d = c < 0.5 ? -0.06 : -0.03; if(r.skips >= 3) d -= 0.02; why = (r.lost ? 'buổi trước bị ngắt giữa chừng' : 'bạn dừng ở ' + Math.round(c * 100) + '% buổi mà chưa chọn lý do') + ', giảm nhẹ cho chắc'; }
+  else if(!r.rpe && r.skips >= 3){ d = -0.03; why = 'bạn bỏ qua ' + r.skips + ' bài'; }
   else if(c >= 0.9 && r.rpe && r.rpe <= 3){ d = 0.07; why = 'bạn thấy nhẹ'; }
   else if(c >= 0.9 && r.rpe && r.rpe <= 6){ d = 0.03; why = 'tập hết và vừa sức, tăng từ từ'; }
   else if(c >= 0.9 && !r.rpe){ d = 0.02; }
@@ -6301,7 +6314,8 @@ function plFeedbackHtml(full){
 }
 function aiFromPlayer(extra){
   const m = PL.meta; if(!m || m.kind !== 'workout' || !aiCat(m.focus) || m.aiDone) return;
-  m.aiDone = true;
+  m.aiDone = true; if(S.ai && S.ai.open) delete S.ai.open;
+  if(extra && extra.auto && PL.elapsed < (m.planMin || 1) * 60000 * 0.9 && typeof flexSkipDrop === 'function') flexSkipDrop();
   aiRecord(Object.assign({focus:m.focus, plan:m.planMin || Math.round(PL.list.reduce((s, x) => s + x.sec, 0) / 60), done:Math.max(1, Math.round(PL.elapsed / 60000)), skips:PL.skips || 0, skipIds:(PL.skipIds || []).filter((x, i, A) => A.indexOf(x) === i), ids:[...new Set(PL.list.filter(x => x.type === 'work' && x.id).map(x => x.id))]}, extra));
   const cat = aiCat(m.focus), l = aiLvl(cat), el = $('#aiMsg');
   if(el) el.textContent = 'Đã ghi nhận. Buổi ' + AI_CATS[cat].toLowerCase() + ' tới: độ nặng ' + Math.round(l * 100) + '% (' + aiLvlText(l) + ').';
@@ -6313,6 +6327,8 @@ Object.assign(ACT, {
   'ai-how': () => openSheet('HLV AI chỉnh thế nào?', '<ul class="tips">' +
     '<li><b>Mỗi buổi là một tín hiệu</b>Tập hết hay bỏ dở, bỏ qua mấy bài, cuối buổi bạn chạm Nhẹ / Vừa sức / Khó / Quá sức, hoặc vì sao dừng sớm.</li>' +
     '<li><b>Quá nặng thì giảm, nhẹ thì tăng từ từ</b>Dừng vì quá nặng: giảm 10–15% độ nặng (thời gian mỗi bài ngắn lại, nghỉ dài hơn, đổi sang bài dễ hơn). Tập hết và thấy nhẹ: tăng 5–10%. Vừa sức: tăng 3% để vẫn tiến bộ.</li>' +
+    '<li><b>Dừng sớm mà chưa chọn lý do, hoặc app bị tắt ngang</b>HLV vẫn ghi nhận phần bạn đã tập và giảm nhẹ 3–8% cho buổi sau, không bắt bù bài bỏ dở.</li>' +
+    '<li><b>Lỡ buổi</b>Lỡ 1 buổi: bù khoảng một nửa, chia nhỏ vào vài buổi sau. Lỡ từ 2 buổi trong tuần: không bù dồn nữa mà làm nhẹ đi 8–15% để bạn quay lại nhịp. Tổng phần bù không quá 12 phút, và không bù khi bạn đang mệt hay vừa thấy quá sức.</li>' +
     '<li><b>Hết thời gian thì không giảm độ nặng</b>Mà học xem bạn thường có bao nhiêu phút, riêng ngày thường và ngày về muộn (sau 21 giờ), để buổi sau vừa đủ thời gian.</li>' +
     '<li><b>Ngày về muộn</b>Sau 21 giờ buổi tập tự thành bản ngắn, nhẹ, không bật nhảy, cho dễ ngủ. Vẫn được tính là đã tập.</li>' +
     '<li><b>Chạy</b>Lịch chạy tự chỉnh theo km bạn chạy thật. Hai buổi gần nhất rất khó hoặc thiếu nhiều: buổi chất lượng tuần này thành chạy dễ. Mỗi buổi chạy có nhận xét pace, nhịp tim, so với chính bạn.</li>' +
@@ -6575,6 +6591,7 @@ function openSettings(){
   const p = S.profile, voice = !!viVoice();
   UI.st = {longDay:p.longDay, runDays:p.runDays.slice()};
   openSheet('Cài đặt',
+    '<div class="btn-row" style="margin-bottom:10px"><button class="btn ghost" data-act="buddy-set">Bạn đồng hành</button><button class="btn ghost" data-act="remind-open">Nhắc nhở nhẹ nhàng</button></div>' +
     '<details class="plan" open><summary><h2>Hồ sơ cơ thể</h2><span class="aside">Để tính nhịp tim, lượng ăn</span></summary><div class="bk">' +
       '<div class="two"><label class="field"><span>Tuổi</span><input id="stAge" inputmode="numeric" pattern="[0-9]*" value="' + (p.age || '') + '"></label><label class="field"><span>Chiều cao (cm)</span><input id="stH" inputmode="numeric" pattern="[0-9]*" value="' + (p.height || '') + '"></label></div>' +
       '<div class="field"><span>Giới tính</span><div class="chips" id="stSex">' + [['m','Nam'],['f','Nữ']].map(([v, l]) => '<button class="chip" data-act="toggle-one" data-v="' + v + '" aria-pressed="' + (p.sex === v) + '">' + l + '</button>').join('') + '</div></div>' +
@@ -6885,7 +6902,9 @@ function missedList(){
 function missTitle(x){ return x.it.kind === 'run' ? x.it.run.title + ' ' + num(x.it.run.km) + ' km' : (FOCUS[x.it.focus] ? FOCUS[x.it.focus].n : x.it.title); }
 function missState(x){ return FX().miss[x.key] || null; }
 /* phần đã bù được của một buổi lỡ */
-function missTarget(x){ const st = missState(x), why = st ? st.why : 'busy'; if(['tired','pain','skip'].includes(why)) return 0; if(x.it.kind !== 'workout' || x.it.rec) return 0; return Math.min(12, Math.round(x.min * 0.5)); }
+/* lỡ không rõ lý do trong 7 ngày qua: từ 2 buổi trở lên thì không bù dồn mà giảm tải */
+function missMany(){ const t = todayStr(); return missedList().filter(x => x.d >= addDays(t, -7) && (!missState(x) || missState(x).auto)).length; }
+function missTarget(x){ const st = missState(x), why = st ? st.why : 'busy'; if(['tired','pain','skip'].includes(why)) return 0; if((!st || st.auto) && missMany() >= 2) return 0; if(x.it.kind !== 'workout' || x.it.rec) return 0; return Math.min(12, Math.round(x.min * 0.5)); }
 function missLeft(x){ const st = missState(x); return Math.max(0, missTarget(x) - (st && st.paid || 0)); }
 /* ngày nghỉ dài: bao lâu chưa tập, và đã tập lại mấy buổi */
 function activeDates(){ return [...new Set(S.logs.filter(l => ['run','workout','walk','other'].includes(l.kind) && (l.min || 0) >= 8).map(l => l.d))].sort(); }
@@ -6909,6 +6928,10 @@ function flexFactor(){
   /* phản hồi gần đây: hai buổi liền thấy quá sức thì giảm thêm, dù HLV đã chỉnh mức chung */
   const H = (AIS().hist || []).slice(-2);
   if(H.length === 2 && H.every(h => (h.rpe || 0) >= 8 || h.why === 'heavy')){ k *= 0.93; why.push('hai buổi gần nhất bạn thấy quá sức'); }
+  if(f.late && f.late.d >= addDays(t, -1)){ k *= 0.9; why.push(f.late.d === t ? 'hôm nay OT, thức khuya: nhẹ đi 10%' : 'hôm qua OT, thức khuya: nhẹ đi 10%'); }
+  const mm = g.gap >= 7 ? 0 : missMany();
+  if(mm >= 2){ k *= mm >= 4 ? 0.85 : 0.92; why.push('tuần qua lỡ ' + mm + ' buổi: không dồn bài bù, buổi này nhẹ đi để dễ quay lại nhịp'); }
+  k = Math.max(0.75, k); /* cộng dồn nhiều lý do cũng không giảm quá 25%, để vẫn còn hiệu quả */
   return {k:Math.round(k * 100) / 100, why};
 }
 /* phân bổ phần bù: mỗi buổi lỡ bù khoảng một nửa, chia thành khối 4–6 phút gắn vào các buổi cùng loại trong 7 ngày tới */
@@ -6925,13 +6948,17 @@ function flexBlocks(){
       dd.items.forEach(it => { if(it.kind === 'workout' && !it.addon && !it.rec && !isDone(it) && FOCUS[it.focus]) up.push({d, it, nextLong}); }); }
     /* bài bị bỏ qua giữa buổi vì hết giờ cũng được bù chút ít */
     (f.sk || []).filter(s => s.d >= addDays(t, -7) && (s.paid || 0) < s.min).forEach(s => misses.push({key:'sk:' + s.id, sk:s, it:{kind:'workout', focus:s.focus}, d:s.d, min:s.min}));
+    /* không bù khi đang mệt, đang quay lại sau nghỉ, hoặc buổi gần nhất thấy quá sức; tổng phần bù tối đa 12 phút */
+    const fk = flexFactor().k, lastH = (AIS().hist || []).slice(-1)[0], hardLast = lastH && ((lastH.rpe || 0) >= 8 || ['heavy','pain'].includes(lastH.why));
+    let budget = fk < 0.95 || hardLast ? 0 : 12;
     misses.forEach(x => {
       let left = x.sk ? x.sk.min - (x.sk.paid || 0) : missLeft(x); const cat = FOCUS[x.it.focus] ? FOCUS[x.it.focus].cat : 'str', legs = ['mong-dui','chan-chay','san-chac'].includes(x.it.focus);
       for(const u of up){
         if(left <= 0) break; if(map[u.it.key]) continue;
         const uc = FOCUS[u.it.focus].cat; if(!(uc === cat || (cat === 'burn' && uc === 'str') || (cat === 'str' && uc === 'burn'))) continue;
         if(legs && u.nextLong) continue;
-        const bm = Math.min(6, Math.max(3, left));
+        if(budget < 3) break;
+        const bm = Math.min(6, Math.max(3, left), budget); budget -= bm;
         map[u.it.key] = {key:x.key, focus:x.it.focus, min:bm, from:x.d, ids:x.sk ? x.sk.ids : null, why:x.sk ? 'skip' : ((missState(x) || {}).why || 'busy')};
         list.push({miss:x, to:u, min:bm}); left -= bm;
       }
@@ -7312,19 +7339,26 @@ function voiceLoad(){
   try{ fetch('voice/index.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : null).then(add).catch(() => {}); }catch(e){}
   try{ if(window.caches) caches.open('nhip21-voice').then(c => c.match(new URL('voice/index.json', location.href).href)).then(r => r ? r.json() : null).then(add).catch(() => {}); }catch(e){}
 }
-function voiceEl(){ if(!VOICE.el){ const a = new Audio(); a.preload = 'auto'; a.setAttribute('playsinline', ''); VOICE.el = a; a.addEventListener('ended', () => { Mix.duck(false); VOICE.cur = null; }); a.addEventListener('error', () => { const t = VOICE.cur; VOICE.cur = null; Mix.duck(false); if(t) speakQueue(t.text, t.rate); }); } return VOICE.el; }
+function voiceEl(){ if(!VOICE.el){ const a = new Audio(); a.preload = 'auto'; a.setAttribute('playsinline', ''); VOICE.el = a; a.addEventListener('ended', () => { if(VOICE.cur && VOICE.cur.q && VOICE.cur.q.length){ voiceNext(); return; } Mix.duck(false); VOICE.cur = null; }); a.addEventListener('error', () => { const t = VOICE.cur; VOICE.cur = null; Mix.duck(false); if(t) speakQueue(t.text, t.rate); }); } return VOICE.el; }
+/* câu ghép: tách theo dấu câu và con số, tìm đoạn thu sẵn dài nhất (ví dụ "Nghỉ." + "Tiếp theo:" + tên bài; "6 ki lô mét" + "Pace" + "5 phút" + "30 giây") */
+function vAtoms(t){ const a = []; (String(t).normalize('NFC').match(/\d+(?:,\d+)?|[^\d.,:;!?]+|[.,:;!?]+\s*/g) || []).forEach(x => { if(/^[.,:;!?]/.test(x) && a.length) a[a.length - 1] += x; else a.push(x); }); return a; }
+function vFind(c){ c = c.trim(); if(!c) return null; const k = vKey(c); if(VOICE.set.has(k)) return k; const s = c.replace(/[.,:;!?]+$/, '').trim(); if(s && s !== c && VOICE.set.has(vKey(s))) return vKey(s); return null; }
+function vPlan(text){ const one = vFind(String(text)); if(one) return [one]; const a = vAtoms(text), out = []; let i = 0;
+  while(i < a.length){ if(!a[i].trim() || /^[.,:;!?\s]+$/.test(a[i])){ i++; continue; } let ok = 0; for(let j = a.length; j > i; j--){ const k = vFind(a.slice(i, j).join('')); if(k){ out.push(k); i = j; ok = 1; break; } } if(!ok) return null; }
+  return out.length ? out : null; }
+function voiceNext(){ const c = VOICE.cur, a = voiceEl(); if(!c || !c.q || !c.q.length) return; a.src = 'voice/' + c.q.shift() + '.mp3'; const p = a.play(); if(p && p.catch) p.catch(() => { const t = VOICE.cur; VOICE.cur = null; Mix.duck(false); if(t) speakQueue(t.text, t.rate); }); }
 /* gọi trong lần chạm của bạn (iPhone chỉ cho phát âm thanh sau một lần chạm) */
 function voiceUnlock(){ try{ const a = voiceEl(); if(a.dataset.ok) return; a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; const p = a.play(); if(p && p.then) p.then(() => { a.dataset.ok = '1'; }).catch(() => {}); }catch(e){} }
 function voiceStop(){ try{ if(VOICE.el){ VOICE.el.pause(); } }catch(e){} VOICE.cur = null; try{ speechSynthesis.cancel(); }catch(e){} try{ Mix.duck(false); }catch(e){} }
 function voiceSay(text, rate, onLen){
   if(!S.profile || !S.profile.voice || !text) return false;
-  const k = vKey(text);
-  if(VOICE.set.has(k) && S.profile.voiceRec !== false){
+  const plan = S.profile.voiceRec !== false && VOICE.set.size ? vPlan(text) : null;
+  if(plan){
     try{
       speechSynthesis.cancel();
-      const a = voiceEl(); VOICE.cur = {text, rate};
-      a.src = 'voice/' + k + '.mp3'; a.volume = 1;
-      if(onLen) a.onloadedmetadata = () => { if(isFinite(a.duration)) onLen(a.duration); };
+      const a = voiceEl(); VOICE.cur = {text, rate, q:plan.slice(1)};
+      a.src = 'voice/' + plan[0] + '.mp3'; a.volume = 1;
+      a.onloadedmetadata = onLen && plan.length === 1 ? () => { if(isFinite(a.duration)) onLen(a.duration); } : null;
       Mix.duck(true);
       const p = a.play(); if(p && p.catch) p.catch(() => { VOICE.cur = null; Mix.duck(false); speakQueue(text, rate); });
       return true;
@@ -7508,13 +7542,13 @@ function bkaDone(id){ return sum(S.readLog.filter(r => r.ab === id), r => r.min)
 function bkaUrl(id){ return 'https://radiosach.com/sach/' + id + '.html'; }
 function bkSearch(t){ return 'https://www.google.com/search?q=' + encodeURIComponent('site:radiosach.com ' + t); }
 function listenHtml(){
-  const L = LSN(), cur = L.cur && BKA.find(b => b[0] === L.cur), g = S.profile.readGoal || 20;
-  let a = '<section class="sec"><div class="sec-h"><h2>Sách nói: giọng Bookaholic</h2><a class="linkish small" href="' + BKA_URL + '" target="_blank" rel="noopener">Mở Radio Sách</a></div>';
+  const L = LSN(), cur = L.cur && (BKA.find(b => b[0] === L.cur) || mineAsBka(L.cur)), g = S.profile.readGoal || 20;
+  let a = '<section class="sec"><div class="sec-h"><h2>Sách nói gợi ý: giọng Bookaholic</h2><a class="linkish small" href="' + BKA_URL + '" target="_blank" rel="noopener">Mở Radio Sách</a></div>';
   if(cur){
-    const done = bkaDone(cur[0]), tot = hmsMin(cur[3]), left = Math.max(0, tot - done), days = Math.ceil(left / Math.max(10, g));
+    const done = bkaDone(cur[0]), tot = hmsMin(cur[3]) || Math.max(1, done), left = Math.max(0, tot - done), days = Math.ceil(left / Math.max(10, g));
     a += '<div class="card ab-cur"><p class="small muted">Đang nghe</p><h3>' + esc(cur[1]) + '</h3><p class="small muted">' + esc(cur[2]) + ' · ' + fmtHm(tot) + '</p><div class="bar" style="margin-top:8px"><i style="width:' + Math.min(100, done / tot * 100) + '%"></i></div>' +
-      '<p class="small" style="margin-top:4px">Đã nghe ' + fmtHm(done) + (left ? ' · còn ' + fmtHm(left) + ', nghe ' + g + ' phút mỗi ngày thì xong trong khoảng ' + days + ' ngày' : ' · xong rồi!') + '</p>' +
-      '<div class="btn-row"><a class="btn small primary" href="' + bkaUrl(cur[0]) + '" target="_blank" rel="noopener" data-ab="' + cur[0] + '">' + ICON.playS + ' Nghe tiếp trên Radio Sách</a></div>' +
+      '<p class="small" style="margin-top:4px">Đã nghe ' + fmtHm(done) + (!hmsMin(cur[3]) ? '' : left ? ' · còn ' + fmtHm(left) + ', nghe ' + g + ' phút mỗi ngày thì xong trong khoảng ' + days + ' ngày' : ' · xong rồi!') + '</p>' +
+      '<div class="btn-row"><a class="btn small primary" href="' + esc(abUrlOf(cur[0])) + '" target="_blank" rel="noopener" data-ab="' + cur[0] + '">' + ICON.playS + ' Nghe tiếp trên Radio Sách</a></div>' +
       '<p class="small" style="margin-top:8px">Nghe xong quay lại ghi phút:</p><div class="chips">' + [15,30,45,60].map(m => '<button class="chip mini" data-act="ab-log" data-id="' + cur[0] + '" data-m="' + m + '">+' + m + ' phút</button>').join('') + '</div></div>';
   }
   a += '<div class="list" style="margin-top:10px">' + BKA.map(b => { const done = bkaDone(b[0]), tot = hmsMin(b[3]); return '<div class="ab"><div><h3>' + esc(b[1]) + '</h3><p class="small muted">' + esc(b[2]) + ' · ' + fmtHm(tot) + (done ? ' · đã nghe ' + Math.min(100, Math.round(done / tot * 100)) + '%' : '') + '</p></div><a class="btn small ' + (L.cur === b[0] ? 'primary' : 'ghost') + '" href="' + bkaUrl(b[0]) + '" target="_blank" rel="noopener" data-ab="' + b[0] + '">' + (L.cur === b[0] ? 'Nghe tiếp' : 'Nghe') + '</a></div>'; }).join('') + '</div>' +
@@ -7528,7 +7562,7 @@ function picksHtml(){
 }
 Object.assign(ACT, {
   'ab-pick': b => { LSN().cur = b.dataset.id; persist(); rerender(); },
-  'ab-log': b => { const id = b.dataset.id, m = +b.dataset.m; S.readLog.push({id:uid(), d:todayStr(), t:Date.now(), min:m, pages:0, book:null, ab:id}); persist(); rerender(); const bk = BKA.find(x => x[0] === id); toast('Đã ghi ' + m + ' phút nghe “' + (bk ? bk[1] : '') + '”.'); },
+  'ab-log': b => { const id = b.dataset.id, m = +b.dataset.m; S.readLog.push({id:uid(), d:todayStr(), t:Date.now(), min:m, pages:0, book:null, ab:id}); persist(); rerender(); const bk = BKA.find(x => x[0] === id) || mineAsBka(id); toast('Đã ghi ' + m + ' phút nghe “' + (bk ? bk[1] : '') + '”.'); },
   'ab-add': b => { const t = b.dataset.t; if(!S.books.some(x => x.title === t)) S.books.push({id:uid(), title:t, pages:0, cur:0, start:todayStr(), done:null, t:Date.now(), u:Date.now()}); persist(); rerender(); toast('Đã thêm “' + t + '” vào Đang đọc.'); }
 });
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-ab]'); if(a){ const L = LSN(); L.cur = a.dataset.ab; L.openAt = Date.now(); persist(); setTimeout(rerender, 300); } });
@@ -7537,7 +7571,7 @@ document.addEventListener('visibilitychange', () => {
   if(document.hidden || !S.profile) return;
   const L = LSN(); if(!L.openAt || Date.now() - L.openAt < 5 * 60000) return;
   const min = Math.min(120, Math.round((Date.now() - L.openAt) / 60000 / 5) * 5); L.openAt = 0; persist();
-  const bk = BKA.find(x => x[0] === L.cur); if(!bk || !min) return;
+  const bk = BKA.find(x => x[0] === L.cur) || mineAsBka(L.cur); if(!bk || !min) return;
   toast('Vừa nghe “' + bk[1] + '” khoảng ' + min + ' phút?', 'Ghi', () => { S.readLog.push({id:uid(), d:todayStr(), t:Date.now(), min, pages:0, book:null, ab:bk[0]}); persist(); rerender(); });
 });
 
@@ -7690,10 +7724,11 @@ function badgesHtml(){ return '<div class="bdg">' + badges().map(b => '<div clas
 RENDER['hom-nay'] = function(){
   const el = $('#v-hom-nay'), p = S.profile, t = todayStr(), d = parse(t), h = new Date().getHours(), ms = mindStats(), r = weekRange(t);
   const greet = h < 11 ? 'Chào buổi sáng!' : h < 14 ? 'Chào buổi trưa!' : h < 18 ? 'Chào buổi chiều!' : 'Chào buổi tối!';
-  const PL2 = planHtml(), mood = PL2.dn === PL2.n ? 'cheer' : h >= 22 || h < 5 ? 'sleep' : h < 11 ? 'hi' : PL2.dn >= 2 ? 'strong' : 'calm';
+  const PL2 = planHtml(), BL = buddyLine(PL2), mood = (p.buddy || 'hana') === 'mam' ? (PL2.dn === PL2.n ? 'cheer' : h >= 22 || h < 5 ? 'sleep' : h < 11 ? 'hi' : PL2.dn >= 2 ? 'strong' : 'calm') : BL.mood;
   let a = '<div class="hero">' + mascot(mood) + '<div><p class="hd">' + WD[d.getDay()] + ', ' + viDate(t) + '</p><h1>' + greet + '</h1><div class="hchips">' + (ms.streak ? '<span>Thiền ' + ms.streak + ' ngày liền</span>' : '') + '<span class="b">' + activeDays(r) + '/' + p.activeGoal + ' ngày vận động</span>' + (weekStreak() ? '<span class="g">' + weekStreak() + ' tuần đạt mục tiêu</span>' : '') + '</div></div></div>' +
-    '<p class="bubble">' + esc(PL2.dn === PL2.n ? 'Xong hết hôm nay rồi. Giỏi quá! Nghỉ ngơi thôi.' : MAS_LINES[dayOfYear() % MAS_LINES.length]) + '</p>';
+    ((h >= 19 || h < 5) && (p.buddy || 'hana') !== 'mam' ? '<p class="small" style="text-align:right;margin:-4px 4px 6px"><button class="linkish small" data-act="ot-open">OT, thức khuya? ' + BD.name + ' dời buổi giúp</button></p>' : '') + '<p class="bubble" data-act="buddy">' + esc((p.buddy || 'hana') === 'mam' ? (PL2.dn === PL2.n ? 'Xong hết hôm nay rồi. Giỏi quá! Nghỉ ngơi thôi.' : MAS_LINES[dayOfYear() % MAS_LINES.length]) : softT(BL.t)) + '</p>';
   if(!p.age || !p.height) a += '<p class="sec note small">Thêm tuổi và chiều cao để app tính vùng nhịp tim và lượng ăn mỗi ngày. <button class="linkish small" data-act="settings">Hoàn thiện hồ sơ</button></p>';
+  if((p.vibe || 'chill') === 'chill') a += '<div style="text-align:right"><button class="chip mini chill-snd" data-act="chill-snd" aria-pressed="' + !!UI.chillSnd + '">' + (UI.chillSnd ? '♪ Đang phát: ' + (h >= 19 || h < 6 ? 'mưa đêm, lửa ấm' : 'suối, chim hót') + ' · chạm để tắt' : '♪ Âm thanh thư giãn') + '</button></div>';
   a += readinessHtml() + PL2.html;
   a += '<button class="sos" data-act="sos-open"><i>' + '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 20C5 15.5 3.5 11 5.6 8.3 7.5 6 10.4 6.800 12 9c1.600-2.200 4.500-3 6.400-.700C20.500 11 19 15.500 12 20z"/></svg>' + '</i><span><b>Cần bình tĩnh ngay?</b><span>Hoảng, quá tải, giận, khó ngủ: bài 1–3 phút</span></span></button>';
   a += todayMindHtml() + '<div class="sec">' + ringsHtml() + '</div>' + exploreHtml();
@@ -7716,10 +7751,479 @@ Object.assign(ACT, {
 });
 
 /* ================= khởi động ================= */
+/* ================= v2.7: bạn đồng hành Hana, dời buổi sang tuần khác, OT/thức khuya, nhắc nhở qua Lịch, Kindle theo %, sách nói tổng hợp ================= */
+document.head.insertAdjacentHTML('beforeend', '<style>' + ":root[data-vibe=\"chill\"]{--paper:#F3F0E8;--surface:#FFFDF8;--surface-2:#ECE6DA;--ink:#383D39;--ink-2:#787D74;--line:#E2DACB;--cobalt:#6F9A8B;--on-cobalt:#FFFFFF;--cobalt-soft:#E1ECE6;--cobalt-deep:#4D7668;--gold:#E8B98A;--on-gold:#3A2A1A;--gold-soft:#F7EADB;--gold-deep:#86603F;--pine:#6E9F7C;--pine-soft:#E2EFE4;--warn:#C47460;--warn-soft:#F6E2DB;--shadow:0 12px 30px -24px rgba(60,70,55,.38);--rest-bg:#F7EADB;--rest-fill:rgba(232,185,138,.38);--mind:#8E83C2;--mind-soft:#ECE9F6;--sleep:#6F76B0;--sleep-soft:#E7E8F4;--food:#C98966;--food-soft:#F6E8DE;--focus:#5F9A8C;--focus-soft:#E0EEEA;--c-sun:#F2D49B;--c-coral:#E9AE98;--c-sky:#A9CBE0;--c-mint:#AFD3BE;--c-lilac:#C9BEE3;--c-pink:#EBC0CC;--c-night:#5D6396;--stage:#F7F1E6}\n@media (prefers-color-scheme:dark){:root[data-vibe=\"chill\"]:not([data-theme=\"light\"]){--paper:#1B1F1D;--surface:#252A27;--surface-2:#2F3531;--ink:#ECE8DF;--ink-2:#AFB3A8;--line:#38403A;--cobalt:#93BFAE;--on-cobalt:#132019;--cobalt-soft:#2B3A33;--cobalt-deep:#C3DDD2;--gold:#E9C29A;--on-gold:#2A1E10;--gold-soft:#3B3328;--gold-deep:#F2D9BC;--pine:#8EC29C;--pine-soft:#24352A;--warn:#E39A85;--warn-soft:#3D2722;--shadow:0 12px 30px -20px rgba(0,0,0,.7);--rest-bg:#2E2A22;--rest-fill:rgba(233,194,154,.2);--mind:#B3A9E6;--mind-soft:#2C2A3D;--sleep:#A3A9DE;--sleep-soft:#262A3D;--food:#E3AE8E;--food-soft:#3A2C24;--focus:#8CC7B8;--focus-soft:#213530;--c-sun:#8A7444;--c-coral:#8A5E50;--c-sky:#4E6878;--c-mint:#4E6D5B;--c-lilac:#5E5778;--c-pink:#7A5662;--c-night:#3E4370;--stage:#2A2E2B}}\n:root[data-vibe=\"chill\"][data-theme=\"dark\"]{--paper:#1B1F1D;--surface:#252A27;--surface-2:#2F3531;--ink:#ECE8DF;--ink-2:#AFB3A8;--line:#38403A;--cobalt:#93BFAE;--on-cobalt:#132019;--cobalt-soft:#2B3A33;--cobalt-deep:#C3DDD2;--gold:#E9C29A;--on-gold:#2A1E10;--gold-soft:#3B3328;--gold-deep:#F2D9BC;--pine:#8EC29C;--pine-soft:#24352A;--warn:#E39A85;--warn-soft:#3D2722;--c-sun:#8A7444;--c-coral:#8A5E50;--c-sky:#4E6878;--c-mint:#4E6D5B;--c-lilac:#5E5778;--c-pink:#7A5662;--c-night:#3E4370;--stage:#2A2E2B}\n:root[data-vibe=\"chill\"] body::before{content:\"\";position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;background:radial-gradient(38vmax 38vmax at 18% 22%,rgba(175,211,190,.42),transparent 70%),radial-gradient(34vmax 34vmax at 85% 30%,rgba(242,212,155,.32),transparent 70%),radial-gradient(40vmax 40vmax at 60% 92%,rgba(201,190,227,.30),transparent 70%);animation:chillDrift 48s ease-in-out infinite alternate}\n@keyframes chillDrift{from{transform:translate3d(0,0,0) rotate(0)}to{transform:translate3d(-4vmax,3vmax,0) rotate(8deg)}}\n:root[data-vibe=\"chill\"] .bubble{animation:chillIn .9s ease-out both}\n@keyframes chillIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}\n:root[data-vibe=\"chill\"] .btn,:root[data-vibe=\"chill\"] .chip,:root[data-vibe=\"chill\"] .card{transition:background-color .4s ease,box-shadow .4s ease,transform .25s ease}\n.chill-snd{display:inline-flex;align-items:center;gap:6px;margin-top:8px}\n.chill-snd[aria-pressed=\"true\"]{background:var(--cobalt-soft)}\n@media (prefers-reduced-motion:reduce){:root[data-vibe=\"chill\"] body::before,:root[data-vibe=\"chill\"] .bubble{animation:none}}\n" +
+  '.bd-svg .bd-eye{transform-box:fill-box;transform-origin:center;animation:bdBlink 5s infinite}' +
+  '@keyframes bdBlink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}' +
+  '.bd-svg{animation:bdBob 3.2s ease-in-out infinite}@keyframes bdBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}' +
+  '@media (prefers-reduced-motion:reduce){.bd-svg,.bd-svg .bd-eye{animation:none}}' +
+  '.bd-big{width:150px;height:150px;display:block;margin:0 auto}' +
+  '.bd-say{background:var(--card,#fff);border-radius:18px;padding:12px 14px;margin:10px 0 6px;position:relative;line-height:1.5}' +
+  '.bd-bond{font-size:.85rem;opacity:.8;text-align:center}.bd-bond b{color:#FF5C7A}' +
+  '.bubble[data-act]{cursor:pointer}svg[data-act="buddy"]{cursor:pointer}' +
+  '</style>');
+
+/* ---------- Hana: nhân vật đồng hành do Nhịp 21 tự vẽ ---------- */
+const BD = {get name(){ return (S.profile && S.profile.buddy === 'hana') ? 'Hana' : 'Mây'; }};
+function isMay(){ return !(S.profile && ['hana','mam'].includes(S.profile.buddy)); }
+function softT(t){ return isMay() && t ? String(t).replace(/!+/g, '.').replace(/\.\.(?!\.)/g, '.').replace(/ Hì hì…/g, '') : t; }
+/* Mây v2: chibi anime, nét vẽ tay, mắt nhiều lớp, tóc tách lọn, áo len tay dài */
+function maySvg(mood, cls){
+  const m = mood || 'hi', LN = '#4A3448', SK = '#FFE8DC', SKD = '#F6CFC2', KN = 'url(#mvKnit)', KD = '#7F6F9A', CR = '#FBF4EA', MO = '#B5475A', BR = '#5B4462';
+  const W = s => '<g stroke="' + LN + '" stroke-width="1.05" stroke-linejoin="round">' + s + '</g>';
+  /* ---- mắt ---- */
+  const lash = (cx, side) => '<path d="M' + (cx - 7) + ' 52.6q7 -6.4 14 0" fill="none" stroke="#3A2633" stroke-width="2.5" stroke-linecap="round"/><path d="M' + (cx + side * 6.8) + ' 52.6l' + side * 2.3 + ' -1.6" stroke="#3A2633" stroke-width="1.6" stroke-linecap="round"/>';
+  const open = (cx, o) => { o = o || {}; const dx = o.dx || 0, dy = o.dy || 0, ir = o.small ? 0.78 : 1;
+    const pupil = o.heart ? '<path d="M' + (cx + dx) + ' ' + (61.6 + dy) + 'c-3.6 -2.4 -4 -5.4 -1.9 -5.8 1 -.1 1.6 .5 1.9 1.2.3 -.7.9 -1.3 1.9 -1.2 2.1.4 1.7 3.4 -1.9 5.8z" fill="#FF5C86"/>' : '<ellipse cx="' + (cx + dx) + '" cy="' + (58.8 + dy) + '" rx="' + 2.3 * ir + '" ry="' + 3.1 * ir + '" fill="#2A1712"/>';
+    return '<g class="bd-eye"><ellipse cx="' + cx + '" cy="57.8" rx="6.1" ry="6.9" fill="#fff"/>' +
+      '<ellipse cx="' + (cx + dx) + '" cy="' + (58.2 + dy) + '" rx="' + 5.2 * ir + '" ry="' + 6.3 * ir + '" fill="url(#mvIris)" stroke="#4A2A1E" stroke-width=".6"/>' +
+      '<ellipse cx="' + (cx + dx) + '" cy="' + (61.6 + dy) + '" rx="' + 3.5 * ir + '" ry="1.6" fill="#FFD58A" opacity=".55"/>' + pupil +
+      '<ellipse class="mv-hl" cx="' + (cx + dx - 1.8) + '" cy="' + (55.4 + dy) + '" rx="1.9" ry="2.5" fill="#fff"/><circle cx="' + (cx + dx + 2.2) + '" cy="' + (61.3 + dy) + '" r="1" fill="#fff" opacity=".9"/><circle cx="' + (cx + dx + 2.4) + '" cy="' + (55.6 + dy) + '" r=".7" fill="#fff"/>' +
+      (o.gloss ? '<path d="M' + (cx - 4.5) + ' 62.4q4.5 2 9 0" stroke="#fff" stroke-width=".9" fill="none" opacity=".8"/>' : '') +
+      '<path d="M' + (cx - 4) + ' 65q4 1.3 8 0" stroke="#D3ABA0" stroke-width=".8" fill="none"/>' + lash(cx, cx < 60 ? -1 : 1) + '</g>' +
+      (o.lid ? '<path d="M' + (cx - 7.2) + ' 49.5h14.4v' + o.lid + 'h-14.4z" fill="' + SK + '"/><path d="M' + (cx - 7) + ' ' + (49.5 + o.lid) + 'q7 ' + (o.lidCurve || 0) + ' 14 0" stroke="#3A2633" stroke-width="2.2" fill="none" stroke-linecap="round"/>' : ''); };
+  const arc = cx => '<path d="M' + (cx - 6) + ' 58.5q6 -6.8 12 0" fill="none" stroke="#3A2633" stroke-width="2.4" stroke-linecap="round"/><path d="M' + (cx + (cx < 60 ? -6 : 6)) + ' 58.5l' + (cx < 60 ? -2 : 2) + ' -.8" stroke="#3A2633" stroke-width="1.5" stroke-linecap="round"/>';
+  const shut = cx => '<path d="M' + (cx - 6) + ' 56.5q6 5.2 12 0" fill="none" stroke="#3A2633" stroke-width="2.3" stroke-linecap="round"/><path d="M' + (cx - 3.6) + ' 59.4l-.9 1.6M' + cx + ' 60.4v1.8M' + (cx + 3.6) + ' 59.4l.9 1.6" stroke="#3A2633" stroke-width="1" stroke-linecap="round"/>';
+  const E = {hi:open(48) + open(72), calm:open(48, {lid:2.2}) + open(72, {lid:2.2}), strong:open(48) + open(72), think:open(48, {dx:1.6, dy:-1.2}) + open(72, {dx:1.6, dy:-1.2}),
+    surprised:open(48, {small:1}) + open(72, {small:1}), worried:open(48, {gloss:1}) + open(72, {gloss:1}), love:open(48, {heart:1}) + open(72, {heart:1}),
+    pout:open(48, {lid:4.6}) + open(72, {lid:4.6}), tired:open(48, {lid:6.4, lidCurve:1.4}) + open(72, {lid:6.4, lidCurve:1.4}),
+    happy:arc(48) + arc(72), cheer:arc(48) + arc(72), proud:arc(48) + arc(72), cry:arc(48) + arc(72), wink:open(48) + arc(72),
+    sleep:shut(48) + shut(72), tea:shut(48) + shut(72), cozy:shut(48) + shut(72)}[m] || (open(48) + open(72));
+  const brow = {worried:'M42 47.6q5 -.4 10 -3M68 44.6q5 2.6 10 3', cry:'M42 47.6q5 -.4 10 -3M68 44.6q5 2.6 10 3', strong:'M42 45q5 .6 10 2.6M68 47.6q5 -2 10 -2.6', pout:'M42 45.4q5 .8 10 2.4M68 47.8q5 -1.6 10 -2.4', surprised:'M42 44.6q5 -3 10 -1M68 43.6q5 -2 10 1'}[m] || 'M42 46.6q5 -2.6 10 -.6M68 46q5 -2 10 .6';
+  const mouth = {hi:'<path d="M56 66.6q4 6.2 8 0z" fill="' + MO + '"/><path d="M57.9 69.1q2.1 1.5 4.2 0" fill="#F28A9A"/>', cheer:'<path d="M55.4 66.2q4.6 7 9.2 0z" fill="' + MO + '"/><path d="M57.6 69.4q2.4 1.7 4.8 0" fill="#F28A9A"/>',
+    proud:'<path d="M56 66.6q4 6.2 8 0z" fill="' + MO + '"/><path d="M57.9 69.1q2.1 1.5 4.2 0" fill="#F28A9A"/>', happy:'<path d="M56 67q2 2.4 4 0q2 2.4 4 0" fill="none" stroke="#7A3B45" stroke-width="1.5" stroke-linecap="round"/>',
+    wink:'<path d="M56 67q2 2.4 4 0q2 2.4 4 0" fill="none" stroke="#7A3B45" stroke-width="1.5" stroke-linecap="round"/>', cozy:'<path d="M56 67q2 2.4 4 0q2 2.4 4 0" fill="none" stroke="#7A3B45" stroke-width="1.5" stroke-linecap="round"/>',
+    surprised:'<ellipse cx="60" cy="68.6" rx="1.9" ry="2.4" fill="' + MO + '"/>', sleep:'<ellipse cx="60" cy="68.4" rx="1.3" ry="1.6" fill="' + MO + '"/>',
+    pout:'<path d="M58 68.6q2 -1.7 4 0" fill="none" stroke="#7A3B45" stroke-width="1.5" stroke-linecap="round"/><path class="mv-puff" d="M80.5 63q3.6 3 .2 6.6" fill="none" stroke="' + LN + '" stroke-width=".9"/>',
+    worried:'<path d="M56.4 69q1.8 -1.7 3.6 0t3.6 0" fill="none" stroke="#7A3B45" stroke-width="1.4" stroke-linecap="round"/>', tired:'<path d="M57.6 68.6h4.8" stroke="#7A3B45" stroke-width="1.4" stroke-linecap="round"/>',
+    strong:'<path d="M56 66.8h8q-.8 3.6 -4 3.6t-4 -3.6z" fill="' + MO + '"/><path d="M56.6 67h6.8v.9h-6.8z" fill="#fff"/>', tea:'<path d="M58 67.8q2 1.5 4 0" fill="none" stroke="#7A3B45" stroke-width="1.4" stroke-linecap="round"/>',
+    cry:'<path d="M56 67.2q4 3.4 8 0" fill="none" stroke="#7A3B45" stroke-width="1.5" stroke-linecap="round"/>', love:'<path d="M56 67q2 2.4 4 0q2 2.4 4 0" fill="none" stroke="#7A3B45" stroke-width="1.5" stroke-linecap="round"/>'}[m] || '<path d="M57 67.4q3 2.6 6 0" fill="none" stroke="#7A3B45" stroke-width="1.5" stroke-linecap="round"/>';
+  const bl = ['love','proud','happy','cry','pout','cozy','tea'].includes(m) ? .7 : .45;
+  const blush = [42, 78].map(x => '<ellipse class="mv-bl" cx="' + x + '" cy="63.6" rx="5.6" ry="3" fill="#FF9BB0" opacity="' + bl + '"/><path d="M' + (x - 2.6) + ' 62.6l-1.2 2.1M' + x + ' 62.6l-1.2 2.1M' + (x + 2.6) + ' 62.6l-1.2 2.1" stroke="#F07C95" stroke-width=".8" stroke-linecap="round" opacity=".75"/>').join('');
+  /* ---- tay áo len trùm nửa bàn tay ---- */
+  const arm = (d, x, y) => '<path d="' + d + '" fill="none" stroke="' + LN + '" stroke-width="10.6" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="#9A8AB2" stroke-width="8.6" stroke-linecap="round"/><circle cx="' + x + '" cy="' + y + '" r="4.9" fill="' + KD + '" stroke="' + LN + '" stroke-width=".9"/><circle cx="' + x + '" cy="' + (y + 1.6) + '" r="3.2" fill="' + SK + '" stroke="' + LN + '" stroke-width=".8"/>';
+  const DN = [['M41 92q-6 9 -5 17', 36, 109], ['M79 92q6 9 5 17', 84, 109]], CH = [['M41 92q5 9 14 8', 55, 100], ['M79 92q-5 9 -14 8', 65, 100]];
+  const AR = {hi:[DN[0], ['M79 92q12 -4 14 -20', 93, 72]], wink:[DN[0], ['M79 92q12 -4 14 -20', 93, 72]], cheer:[['M41 92q-11 -4 -14 -20', 27, 72], ['M79 92q11 -4 14 -20', 93, 72]], proud:[['M41 92q-11 -4 -14 -20', 27, 72], ['M79 92q11 -4 14 -20', 93, 72]],
+    strong:[['M41 92q-14 2 -13 -12', 28, 80], ['M79 92q14 2 13 -12', 92, 80]], calm:CH, love:CH, cry:CH, cozy:CH, think:[DN[0], ['M79 92q2 -8 -9 -12', 69, 80]], tea:[['M41 92q3 8 10 9', 52, 101], ['M79 92q-3 8 -10 9', 68, 101]]};
+  const arms = (AR[m] || DN).map((a, i) => '<g class="mv-arm mv-arm' + i + '">' + arm(a[0], a[1], a[2]) + '</g>').join('');
+  const mug = m === 'tea' ? '<path d="M69 96c5 0 7 2.4 7 5.4s-2 5.4 -7 5.4" fill="none" stroke="' + LN + '" stroke-width="3.6"/><path d="M69 96c5 0 7 2.4 7 5.4s-2 5.4 -7 5.4" fill="none" stroke="#F7F3EC" stroke-width="2.2"/><rect x="50" y="92" width="20" height="18" rx="5" fill="#F7F3EC" stroke="' + LN + '" stroke-width="1"/><path d="M50.5 97.5h19" stroke="#B9A8D0" stroke-width="3"/><path class="mv-st" d="M90 88q-3 -4 0 -8t0 -8M96 90q-3 -4 0 -8t0 -8" fill="none" stroke="#C9BEB0" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>' : '';
+  /* ---- hiệu ứng ---- */
+  const sp = (x, y, r, c, dl) => '<path class="mv-tw" style="animation-delay:' + (dl || 0) + 's" d="M' + x + ' ' + (y - r) + 'Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y + r) + 'Q' + x + ' ' + y + ' ' + (x - r) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y - r) + 'z" fill="' + c + '"/>';
+  const drop = (x, y) => '<path class="mv-dr" d="M' + x + ' ' + y + 'q-3.4 5 0 7.4q3.4 -2.4 0 -7.4z" fill="#8FD0FF" stroke="#5FA8E0" stroke-width=".6"/>';
+  const hrt = (x, y, s) => '<g class="mv-ht" style="animation-delay:' + (s < 1 ? .8 : 0) + 's"><path transform="translate(' + x + ' ' + y + ') scale(' + s + ')" d="M0 4c-6 -4 -6.6 -9 -3 -9.6 1.6 -.2 2.6 .8 3 2 .4 -1.2 1.4 -2.2 3 -2 3.6.6 3 5.6 -3 9.6z" fill="#FF7A9C"/></g>';
+  const X = {cheer:sp(15, 30, 6, '#FFD36B') + sp(105, 22, 5, '#FFD36B', .5) + sp(108, 46, 3.2, '#C9B6F2', 1), proud:sp(17, 26, 6, '#FFD36B') + sp(103, 18, 5, '#FFD36B', .6) + sp(98, 40, 3, '#C9B6F2', 1.1),
+    sleep:'<path class="mv-zz" d="M93 24h8l-8 9h8M104 12h6l-6 7h6" fill="none" stroke="#A891E0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>', tired:drop(86, 42) + '<path class="mv-zz" d="M96 24h7l-7 8h7" fill="none" stroke="#A891E0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
+    strong:drop(88, 40) + sp(104, 26, 4.6, '#FFD36B'), worried:drop(87, 42), love:hrt(99, 26, 1) + hrt(18, 38, .8) + hrt(106, 44, .55), think:'<circle class="mv-dot" cx="93" cy="34" r="1.8" fill="#9C86A8"/><circle class="mv-dot" style="animation-delay:.3s" cx="99" cy="27" r="2.4" fill="#9C86A8"/><circle class="mv-dot" style="animation-delay:.6s" cx="106" cy="19" r="3" fill="#9C86A8"/>',
+    wink:sp(99, 40, 5, '#FFD36B'), surprised:'<g class="mv-pop"><path d="M104 16v12" stroke="#FF8A5C" stroke-width="3.2" stroke-linecap="round"/><circle cx="104" cy="34" r="1.9" fill="#FF8A5C"/></g>',
+    cry:'<path class="mv-tr" d="M43 60q-1.4 7 .8 11M77 60q1.4 7 -.8 11" fill="none" stroke="#8FD0FF" stroke-width="2.4" stroke-linecap="round"/>' + drop(40, 72) + sp(102, 24, 4.4, '#FFD36B'),
+    calm:'<g class="mv-fl"><circle cx="16" cy="44" r="3.6" fill="#C9B6F2" opacity=".75"/><circle cx="104" cy="30" r="4.6" fill="#B9DAF5" opacity=".75"/><circle cx="98" cy="48" r="2.4" fill="#FFD36B" opacity=".8"/></g>',
+    cozy:'<g class="mv-fl"><path d="M16 38c-4 -6 0 -12 7 -12 0 7 -3 11 -7 12z" fill="#A9CDB0"/><path d="M100 30c4 -5 10 -5 12 0 -4 4 -9 4 -12 0z" fill="#F2C69C"/></g>'}[m] || '';
+  return '<svg class="bd-svg mv mv-m-' + m + ' ' + (cls || 'mas') + '" data-act="buddy" viewBox="0 0 120 120" role="img" aria-label="Mây">' +
+    '<defs><linearGradient id="mvHair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#65506D"/><stop offset=".55" stop-color="#3E2E45"/><stop offset="1" stop-color="#2B1F31"/></linearGradient>' +
+    '<linearGradient id="mvIris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4E2C1C"/><stop offset=".5" stop-color="#A9672F"/><stop offset="1" stop-color="#F3C47C"/></linearGradient>' +
+    '<linearGradient id="mvKnit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ADA0C4"/><stop offset="1" stop-color="#8C7BA6"/></linearGradient></defs>' +
+    '<ellipse cx="60" cy="116" rx="30" ry="4" fill="rgba(60,40,72,.14)"/>' +
+    '<g class="mv-hairb"><g transform="translate(60 55) scale(1.07) translate(-60 -50)">' + W('<path d="M60 13C34 13 22 31 22 55c0 16 -3 27 -6 37 4 6 10 8 16 6 2 4 8 6 12 4l2 -36h28l2 36c4 2 10 0 12 -4 6 2 12 0 16 -6 -3 -10 -6 -21 -6 -37 0 -24 -12 -42 -38 -42z" fill="url(#mvHair)"/>') + '</g></g>' +
+    '<g class="bd-breath">' + W('<path d="M29 118c0 -20 12 -32 31 -32s31 12 31 32z" fill="' + KN + '"/>') +
+    '<path d="M50 88l10 11 10 -11v30H50z" fill="' + CR + '"/><path d="M50.5 99v19M69.5 99v19" stroke="' + KD + '" stroke-width="1.6"/><path d="M34 112h52" stroke="' + KD + '" stroke-width="1" stroke-dasharray="1.6 2" opacity=".6"/>' +
+    '<circle cx="60" cy="106" r="1.3" fill="' + KD + '"/><circle cx="60" cy="112" r="1.3" fill="' + KD + '"/>' +
+    W('<rect x="55" y="75" width="10" height="13" rx="3.5" fill="' + SKD + '"/>') +
+    W('<path d="M47.5 87q6.5 9 12.5 3.6q6 5.4 12.5 -3.6q-6 -2 -12.5 1q-6.5 -3 -12.5 -1z" fill="' + CR + '"/>') + '</g>' +
+    '<g class="mv-head"><g transform="translate(60 55) scale(1.07) translate(-60 -50)">' +
+    W('<path d="M35 40c-6.5 14 -7.5 32 -3.5 48 3 -2 5 -8 6 -14 1 6 3 10 6 12 -1 -16 -2.5 -32 -8.5 -46z" fill="url(#mvHair)"/><path d="M85 40c6.5 14 7.5 32 3.5 48 -3 -2 -5 -8 -6 -14 -1 6 -3 10 -6 12 1 -16 2.5 -32 8.5 -46z" fill="url(#mvHair)"/>') +
+    W('<path d="M33.5 50c0 -16 12 -26 26.5 -26s26.5 10 26.5 26c0 10 -2.4 17 -6.6 22 -5 5.6 -11.6 8.4 -19.9 8.4s-14.9 -2.8 -19.9 -8.4c-4.2 -5 -6.6 -12 -6.6 -22z" fill="' + SK + '"/>') +
+    '<path d="M35.5 47c8 4.6 41 4.6 49 0v4.4c-8 4.6 -41 4.6 -49 0z" fill="' + SKD + '" opacity=".55"/>' +
+    W('<path d="M33 52C32 33 44 22 60 22s28 11 27 30c-2 -5 -5 -8 -8 -9l-1 7c-2 -5 -5 -9 -8 -11l-3 10c-2 -7 -5 -11 -9 -13l-2 11c-3 -6 -7 -9 -11 -9v8c-3 -3 -6 -4 -8 -3 -2 2 -4 5 -4 9z" fill="url(#mvHair)"/>') +
+    '<path d="M43 31q17 -8 34 0" fill="none" stroke="#A48EB2" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><path d="M47 35l2 -1.2M71 34l2 1.2" stroke="#A48EB2" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>' +
+    '<g class="bd-ahoge">' + W('<path d="M59 23c-3 -8 1 -15 9 -16 -4 3 -5.6 8 -4.6 15z" fill="#4A3752"/>') + '</g>' +
+    W('<path d="M80 26a7.4 7.4 0 1 0 4.4 12.6 5.8 5.8 0 1 1 -4.4 -12.6z" fill="#F6D98E"/>') + sp(73, 32, 2.4, '#F6D98E') +
+    blush + E + '<path d="' + brow + '" fill="none" stroke="' + BR + '" stroke-width="1.6" stroke-linecap="round" opacity=".9"/><path d="M59.6 63.4l.8.6" stroke="#D9A296" stroke-width="1" stroke-linecap="round"/>' +
+    mouth + X + '</g></g>' + mug + arms + '</svg>';
+}
+
+const MV_CSS = '.mv .mv-hairb{transform-box:view-box;transform-origin:60px 18px;animation:mvHair 5s ease-in-out infinite}@keyframes mvHair{0%,100%{transform:rotate(0)}50%{transform:rotate(1.3deg)}}' +
+ '.mv .mv-head{transform-box:view-box;transform-origin:60px 86px;animation:mvHead 6s ease-in-out infinite}@keyframes mvHead{0%,100%{transform:rotate(0)}50%{transform:rotate(-1.6deg)}}' +
+ '.mv-m-sleep .mv-head,.mv-m-tired .mv-head{animation:mvNod 3.4s ease-in-out infinite}@keyframes mvNod{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(3deg) translateY(1px)}}' +
+ '.mv-m-think .mv-head{animation:mvTilt 4s ease-in-out infinite}@keyframes mvTilt{0%,100%{transform:rotate(3deg)}50%{transform:rotate(6deg)}}' +
+ '.mv-m-calm .mv-head,.mv-m-cozy .mv-head,.mv-m-tea .mv-head,.mv-m-love .mv-head{animation:mvSway 5s ease-in-out infinite}@keyframes mvSway{0%,100%{transform:rotate(-2.6deg)}50%{transform:rotate(2.6deg)}}' +
+ '.mv-m-cry .mv-head{animation:mvSob 1.1s ease-in-out infinite}@keyframes mvSob{0%,100%{transform:translateY(0)}50%{transform:translateY(1.3px)}}' +
+ '.mv-m-pout .mv-head{animation:mvHmph 2.4s ease-in-out infinite}@keyframes mvHmph{0%,100%{transform:rotate(0)}40%,60%{transform:rotate(-5deg)}}' +
+ '.bd-svg.mv-m-surprised{animation:mvHop 2.6s ease-out infinite}@keyframes mvHop{0%,22%,100%{transform:translateY(0)}8%{transform:translateY(-6px)}}' +
+ '.bd-svg.mv-m-cheer,.bd-svg.mv-m-proud{animation:mvBounce 1.2s ease-in-out infinite}@keyframes mvBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}' +
+ '.mv .mv-arm{transform-box:view-box}.mv .mv-arm0{transform-origin:41px 92px}.mv .mv-arm1{transform-origin:79px 92px}' +
+ '.mv-m-hi .mv-arm1,.mv-m-wink .mv-arm1{animation:mvWave 1.1s ease-in-out infinite}@keyframes mvWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-15deg)}}' +
+ '.mv-m-cheer .mv-arm0,.mv-m-proud .mv-arm0{animation:mvUpL .6s ease-in-out infinite alternate}.mv-m-cheer .mv-arm1,.mv-m-proud .mv-arm1{animation:mvUpR .6s ease-in-out infinite alternate}@keyframes mvUpL{to{transform:rotate(10deg)}}@keyframes mvUpR{to{transform:rotate(-10deg)}}' +
+ '.mv-m-strong .mv-arm0{animation:mvPumpL .8s ease-in-out infinite}.mv-m-strong .mv-arm1{animation:mvPumpR .8s ease-in-out .4s infinite}@keyframes mvPumpL{0%,100%{transform:rotate(0)}50%{transform:rotate(13deg)}}@keyframes mvPumpR{0%,100%{transform:rotate(0)}50%{transform:rotate(-13deg)}}' +
+ '.mv-m-think .mv-arm1{animation:mvTap 2s ease-in-out infinite}@keyframes mvTap{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg)}}' +
+ '.mv .mv-tw{transform-box:fill-box;transform-origin:center;animation:mvTw 1.6s ease-in-out infinite}@keyframes mvTw{0%,100%{transform:scale(.5);opacity:.45}50%{transform:scale(1.1);opacity:1}}' +
+ '.mv .mv-zz{animation:mvZz 2.8s ease-in-out infinite}@keyframes mvZz{0%{transform:translate(-3px,6px);opacity:0}30%{opacity:1}100%{transform:translate(3px,-7px);opacity:0}}' +
+ '.mv .mv-ht{animation:mvHt 2.4s ease-in-out infinite}@keyframes mvHt{0%{transform:translateY(4px);opacity:0}30%{opacity:1}100%{transform:translateY(-9px);opacity:0}}' +
+ '.mv .mv-dr{animation:mvDr 1.8s ease-in infinite}@keyframes mvDr{0%{transform:translateY(-2px);opacity:0}25%{opacity:1}100%{transform:translateY(6px);opacity:0}}' +
+ '.mv .mv-tr{animation:mvTr 1.3s ease-in-out infinite}@keyframes mvTr{0%,100%{opacity:.45}50%{opacity:1}}' +
+ '.mv .mv-st{stroke-dasharray:3 4;animation:mvSt 1.2s linear infinite}@keyframes mvSt{to{stroke-dashoffset:-14}}' +
+ '.mv .mv-dot{animation:mvDot 1.5s ease-in-out infinite}@keyframes mvDot{0%,100%{opacity:.2}50%{opacity:1}}' +
+ '.mv .mv-pop{transform-box:fill-box;transform-origin:center bottom;animation:mvPop 2.6s ease-out infinite}@keyframes mvPop{0%{transform:scale(.3)}10%{transform:scale(1.2)}18%,100%{transform:scale(1)}}' +
+ '.mv .mv-fl{animation:mvFl 3.4s ease-in-out infinite}@keyframes mvFl{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}' +
+ '.mv .mv-hl{animation:mvHl 2.4s ease-in-out infinite}@keyframes mvHl{0%,100%{opacity:1}50%{opacity:.65}}' +
+ '.mv-m-love .mv-bl,.mv-m-happy .mv-bl,.mv-m-proud .mv-bl,.mv-m-pout .mv-bl{animation:mvBl 1.8s ease-in-out infinite}@keyframes mvBl{0%,100%{opacity:.5}50%{opacity:.95}}' +
+ '.mv .mv-puff{transform-box:fill-box;transform-origin:left center;animation:mvPuff 1.4s ease-in-out infinite}@keyframes mvPuff{0%,100%{transform:scaleX(1)}50%{transform:scaleX(1.4)}}' +
+ '@media (prefers-reduced-motion:reduce){.mv,.mv *{animation:none!important}}';
+document.head.insertAdjacentHTML('beforeend', '<style>' + MV_CSS + '</style>');
+document.head.insertAdjacentHTML('beforeend', '<style>.bd-svg .bd-ahoge{transform-box:fill-box;transform-origin:20% 100%;animation:bdAh 3.6s ease-in-out infinite}@keyframes bdAh{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg)}}.bd-svg .bd-breath{transform-box:fill-box;transform-origin:50% 100%;animation:bdBr 4.2s ease-in-out infinite}@keyframes bdBr{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.018)}}@media (prefers-reduced-motion:reduce){.bd-svg .bd-ahoge,.bd-svg .bd-breath{animation:none}}</style>');
+function buddySvg(mood, cls){
+  if(!(S.profile && S.profile.buddy === 'hana')) return maySvg(mood, cls);
+  const CH = document.documentElement.dataset.vibe === 'chill', MY = !(S.profile && S.profile.buddy === 'hana');
+  const m = mood || 'hi', H = MY ? '#3B2E40' : '#4B2F2B', SK = '#FFE2CF', J = MY ? (CH ? '#A396B6' : '#9A8BB0') : CH ? '#DCC3A3' : '#3DB7A5', OR = MY ? '#F3D58A' : CH ? '#F0A586' : '#FF8A3D', E = MY ? '#5A4A44' : '#5B3218', K = '#3A2A33', R = '#C9444A', CL = MY ? '#F1EBE2' : CH ? '#9DBF9E' : '#fff';
+  const arm = (d, x, y) => '<path d="' + d + '" fill="none" stroke="' + J + '" stroke-width="8" stroke-linecap="round"/><circle cx="' + x + '" cy="' + y + '" r="4.6" fill="' + SK + '"/>';
+  const DOWN = [['M44 92q-7 8 -6 17', 37.5, 110], ['M76 92q7 8 6 17', 82.5, 110]];
+  const AR = {hi:[DOWN[0], ['M76 92q13 -5 15 -22', 91, 68]], cheer:[['M44 92q-12 -5 -15 -21', 29, 69], ['M76 92q12 -5 15 -21', 91, 69]],
+    proud:[['M44 92q-12 -5 -15 -21', 29, 69], ['M76 92q12 -5 15 -21', 91, 69]], strong:[['M44 92q-15 1 -14 -13', 30, 77], ['M76 92q15 1 14 -13', 90, 77]],
+    calm:[['M44 92q5 9 13 7', 58, 99], ['M76 92q-5 9 -13 7', 62, 99]], love:[['M44 92q5 9 13 7', 58, 99], ['M76 92q-5 9 -13 7', 62, 99]],
+    cry:[['M44 92q5 9 13 7', 58, 99], ['M76 92q-5 9 -13 7', 62, 99]], cozy:[['M44 92q5 9 13 7', 58, 99], ['M76 92q-5 9 -13 7', 62, 99]], tea:[['M44 92q3 8 8 8', 52, 100], ['M76 92q-3 8 -8 8', 68, 100]], think:[DOWN[0], ['M76 92q1 -10 -8 -15', 67, 77]], wink:[DOWN[0], ['M76 92q13 -5 15 -22', 91, 68]]};
+  const arms = (AR[m] || DOWN).map(a => arm(a[0], a[1], a[2])).join('');
+  const open = (cx, ry) => '<g class="bd-eye"><ellipse cx="' + cx + '" cy="59" rx="4.4" ry="' + ry + '" fill="' + E + '"/><circle cx="' + (cx + 1.4) + '" cy="' + (59 - ry * 0.4) + '" r="1.6" fill="#fff"/><circle cx="' + (cx - 1.5) + '" cy="' + (59 + ry * 0.45) + '" r=".9" fill="#fff" opacity=".8"/></g>';
+  const arc = cx => '<path d="M' + (cx - 5) + ' 60q5 -5.5 10 0" fill="none" stroke="' + K + '" stroke-width="2.6" stroke-linecap="round"/>';
+  const shut = cx => '<path d="M' + (cx - 5) + ' 59q5 3 10 0" fill="none" stroke="' + K + '" stroke-width="2.6" stroke-linecap="round"/>';
+  const heart = cx => '<path d="M' + cx + ' 63c-6 -4 -6.5 -9 -3 -9.5 1.6 -.2 2.6 .8 3 2 .4 -1.2 1.4 -2.2 3 -2 3.5 .5 3 5.5 -3 9.5z" fill="#FF5C7A"/>';
+  const eyes = {tea:arc(49) + arc(71), cozy:open(49, 4.2) + open(71, 4.2), happy:arc(49) + arc(71), cheer:arc(49) + arc(71), proud:arc(49) + arc(71), cry:arc(49) + arc(71), sleep:shut(49) + shut(71), tired:shut(49) + shut(71),
+    wink:open(49, 5.6) + arc(71), love:heart(49) + heart(71), worried:open(49, 5) + open(71, 5),
+    surprised:'<circle cx="49" cy="59" r="4.4" fill="' + E + '"/><circle cx="71" cy="59" r="4.4" fill="' + E + '"/><circle cx="50.4" cy="57.4" r="1.5" fill="#fff"/><circle cx="72.4" cy="57.4" r="1.5" fill="#fff"/>',
+    pout:open(49, 4.6) + open(71, 4.6) + '<path d="M44 56h10M66 56h10" stroke="' + SK + '" stroke-width="3.4"/><path d="M44 57.6h10M66 57.6h10" stroke="' + K + '" stroke-width="1.6" stroke-linecap="round"/>'}[m] || (open(49, 5.6) + open(71, 5.6));
+  const brow = {worried:'M44 50q5 -1 9 -3M67 47q4 1 9 3', pout:'M44 47q5 1 9 3M67 50q4 -1 9 -3', surprised:'M44 46q5 -3 9 -1M67 45q4 -2 9 1', cry:'M44 50q5 -1 9 -3M67 47q4 1 9 3'}[m] || 'M44 49q5 -3 9 -1M67 48q4 -2 9 1';
+  const mouth = {hi:'<path d="M54.5 67q5.5 8 11 0z" fill="' + R + '"/>', cheer:'<path d="M54 66.5q6 9 12 0z" fill="' + R + '"/><path d="M57 71q3 1.6 6 0" stroke="#FF8C95" stroke-width="2"/>',
+    proud:'<path d="M54.5 67q5.5 8 11 0z" fill="' + R + '"/>', happy:'<path d="M55 67.5q5 5 10 0" fill="none" stroke="' + K + '" stroke-width="2.4" stroke-linecap="round"/>',
+    strong:'<path d="M55 68h10" stroke="' + K + '" stroke-width="2.4" stroke-linecap="round"/><path d="M56 68q4 4 8 0" fill="' + R + '"/>', surprised:'<ellipse cx="60" cy="69" rx="2.6" ry="3.2" fill="' + R + '"/>',
+    pout:'<path d="M57 70q3 -2.6 6 0" fill="none" stroke="' + K + '" stroke-width="2.4" stroke-linecap="round"/>', tired:'<path d="M56.5 69h7" stroke="' + K + '" stroke-width="2.4" stroke-linecap="round"/>',
+    worried:'<path d="M55 70q2.5 -2.2 5 0t5 0" fill="none" stroke="' + K + '" stroke-width="2.2" stroke-linecap="round"/>', sleep:'<ellipse cx="60" cy="69" rx="1.8" ry="2.2" fill="' + R + '"/>',
+    wink:'<path d="M55 68q2.5 2.6 5 0q2.5 2.6 5 0" fill="none" stroke="' + K + '" stroke-width="2.2" stroke-linecap="round"/>', think:'<path d="M57 69q3 1 6 -.6" fill="none" stroke="' + K + '" stroke-width="2.2" stroke-linecap="round"/>',
+    tea:'<path d="M56.5 68q3.5 2.6 7 0" fill="none" stroke="' + K + '" stroke-width="2.2" stroke-linecap="round"/>', cozy:'<path d="M55.5 67.5q4.5 4.4 9 0" fill="none" stroke="' + K + '" stroke-width="2.3" stroke-linecap="round"/>',
+    cry:'<path d="M55 67.5q5 5 10 0" fill="none" stroke="' + K + '" stroke-width="2.4" stroke-linecap="round"/>', love:'<path d="M55 67.5q5 5 10 0" fill="none" stroke="' + K + '" stroke-width="2.4" stroke-linecap="round"/>'}[m] || '<path d="M56 68q4 3.6 8 0" fill="none" stroke="' + K + '" stroke-width="2.4" stroke-linecap="round"/>';
+  const star = (x, y, r, c) => '<path d="M' + x + ' ' + (y - r) + 'l' + r * .3 + ' ' + r * .7 + ' ' + r * .7 + ' ' + r * .3 + '-' + r * .7 + ' ' + r * .3 + '-' + r * .3 + ' ' + r * .7 + '-' + r * .3 + '-' + r * .7 + '-' + r * .7 + '-' + r * .3 + ' ' + r * .7 + '-' + r * .3 + 'z" fill="' + c + '"/>';
+  const drop = (x, y) => '<path d="M' + x + ' ' + y + 'q-3.4 5 0 7.4q3.4 -2.4 0 -7.4z" fill="#7CC4FF"/>';
+  const ex = {cheer:star(16, 30, 6, '#FFC53D') + star(104, 22, 5, '#FFC53D') + star(108, 46, 3.4, '#FF8A3D'), proud:star(18, 26, 6, '#FFC53D') + star(102, 18, 5, '#FFC53D'),
+    sleep:'<path d="M94 22h8l-8 9h8M105 10h6l-6 7h6" fill="none" stroke="#B9A4FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+    tired:drop(86, 44) + '<path d="M96 24h7l-7 8h7" fill="none" stroke="#B9A4FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    strong:drop(88, 42) + star(104, 26, 4.5, '#FFC53D'), worried:drop(87, 44), love:'<path d="M98 30c-6 -4 -6.5 -9 -3 -9.5 1.6 -.2 2.6 .8 3 2 .4 -1.2 1.4 -2.2 3 -2 3.5 .5 3 5.5 -3 9.5zM18 40c-5 -3.4 -5.4 -7.6 -2.5 -8 1.3 -.2 2.2 .7 2.5 1.7.3 -1 1.2 -1.9 2.5 -1.7 2.9.4 2.5 4.6 -2.5 8z" fill="#FF5C7A"/>',
+    think:'<circle cx="94" cy="34" r="2" fill="' + K + '" opacity=".5"/><circle cx="100" cy="27" r="2.6" fill="' + K + '" opacity=".5"/><circle cx="107" cy="19" r="3.2" fill="' + K + '" opacity=".5"/>',
+    wink:star(98, 40, 5, '#FFC53D'), surprised:'<path d="M104 18v12" stroke="#FF8A3D" stroke-width="3.4" stroke-linecap="round"/><circle cx="104" cy="36" r="2" fill="#FF8A3D"/>',
+    cry:'<path d="M44 63q-1 6 1 9M76 63q1 6 -1 9" fill="none" stroke="#7CC4FF" stroke-width="2.6" stroke-linecap="round"/>' + star(102, 24, 4.5, '#FFC53D'),
+    cozy:'<path d="M17 38c-4 -6 0 -12 7 -12 0 7 -3 11 -7 12z" fill="#9DBF9E"/><path d="M101 30c4 -5 10 -5 12 0 -4 4 -9 4 -12 0z" fill="#E8B98A"/>',
+    calm:'<circle cx="16" cy="44" r="4" fill="#B9A4FF" opacity=".7"/><circle cx="104" cy="32" r="5" fill="#7CC4FF" opacity=".7"/><circle cx="98" cy="50" r="2.6" fill="#FFC53D" opacity=".8"/>'}[m] || '';
+  return '<svg class="bd-svg ' + (cls || 'mas') + '" data-act="buddy" viewBox="0 0 120 120" role="img" aria-label="' + BD.name + '">' +
+    '<ellipse cx="60" cy="115" rx="28" ry="4.4" fill="rgba(43,37,72,.12)"/>' +
+    (MY ? '<path d="M26 58C24 30 40 16 60 16s36 14 34 42c3 18 3 34 -1 50 -6 4 -12 4 -16 0l-1 -44H43l-1 44c-4 4 -10 4 -16 0 -4 -16 -4 -32 0 -50z" fill="' + H + '"/>' :
+    '<path d="M27 58C25 31 40 17 60 17s35 14 33 41l3 25c-5 5 -12 5 -16 0l-2 -20H42l-2 20c-4 5 -11 5 -16 0z" fill="' + H + '"/>' +
+    '<path d="M90 50c10 2 15 10 13 22 -6 -3 -9 -9 -10 -15z" fill="' + H + '"/><circle cx="92" cy="52" r="3.6" fill="' + OR + '"/>') +
+    '<path d="M36 116c0 -19 9 -29 24 -29s24 10 24 29z" fill="' + J + '"/>' + (CH || MY ? '<path d="M52 89l8 9 8 -9v27H52z" fill="' + CL + '"/><circle cx="60" cy="104" r="1.6" fill="' + (MY ? '#7E6F96' : '#B79A78') + '"/><circle cx="60" cy="111" r="1.6" fill="' + (MY ? '#7E6F96' : '#B79A78') + '"/>' : '<path d="M60 89v27" stroke="#fff" stroke-width="1.6" opacity=".75"/>') +
+    '<rect x="56" y="77" width="8" height="10" rx="3" fill="#F6CDB5"/><path d="M51 88l9 8 9 -8" fill="none" stroke="' + CL + '" stroke-width="3" stroke-linejoin="round"/>' +
+    (MY ? '<path d="M37 78c-7 10 -8 24 -2 35 6 -1 10 -7 10 -15 0 -9 -3 -15 -8 -20z" fill="' + H + '"/><rect x="34" y="80" width="9" height="4" rx="2" fill="#CBBEDD" transform="rotate(-20 38 82)"/>' : '') +
+    '<ellipse cx="60" cy="56" rx="26" ry="25" fill="' + SK + '"/>' +
+    (MY ? '<path d="M33 55c-1 -19 11 -30 28 -30 16 0 27 10 26 29 -3 -8 -9 -13 -16 -14 -9 5 -22 7 -32 7 -3 2 -5 5 -6 8z" fill="' + H + '"/>' : '<path d="M33 54c0 -19 11 -29 27 -29s27 10 27 29c-4 -7 -8 -10 -12 -9 -2 -6 -6 -9 -11 -9 -3 4 -6 7 -11 8 -4 -2 -8 -1 -11 2 -4 0 -7 3 -9 8z" fill="' + H + '"/>') +
+    '<path d="M45 33q8 -5 16 -4" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2.4" stroke-linecap="round"/>' +
+    (MY ? '<path d="M84 30a7 7 0 1 0 4 12 5.5 5.5 0 1 1 -4 -12z" fill="' + OR + '"/><circle cx="76" cy="35" r="1.4" fill="' + OR + '"/>' : '<path d="M33 41q27 -22 54 0" fill="none" stroke="' + OR + '" stroke-width="5" stroke-linecap="round"/><circle cx="87" cy="41" r="3.4" fill="' + OR + '"/>') +
+    '<ellipse cx="42" cy="66" rx="5" ry="3.2" fill="#FF9FB0" opacity="' + (['love','proud','happy','cry','pout'].includes(m) ? '.95' : '.65') + '"/><ellipse cx="78" cy="66" rx="5" ry="3.2" fill="#FF9FB0" opacity="' + (['love','proud','happy','cry','pout'].includes(m) ? '.95' : '.65') + '"/>' +
+    eyes + '<path d="' + brow + '" fill="none" stroke="' + H + '" stroke-width="2" stroke-linecap="round"/>' +
+    (MY ? '<g fill="rgba(255,255,255,.14)" stroke="#6E6080" stroke-width="1.4"><circle cx="49" cy="59.5" r="7.6"/><circle cx="71" cy="59.5" r="7.6"/></g><path d="M56.6 59h6.8M41.4 58l-4 -2M78.6 58l4 -2" stroke="#6E6080" stroke-width="1.4" fill="none" stroke-linecap="round"/>' : '') + mouth + arms +
+    (m === 'tea' ? '<path d="M69 97c5 0 7 2 7 5s-2 5 -7 5" fill="none" stroke="#F7F3EC" stroke-width="2.6"/><rect x="50" y="93" width="20" height="17" rx="5" fill="#F7F3EC"/><rect x="50" y="98" width="20" height="4" fill="#9DBF9E"/><circle cx="52" cy="101" r="4.6" fill="' + SK + '"/><circle cx="68" cy="101" r="4.6" fill="' + SK + '"/><path d="M78 88q-3 -4 0 -8t0 -8M84 90q-3 -4 0 -8t0 -8" fill="none" stroke="#C9BEB0" stroke-width="2" stroke-linecap="round" opacity=".8"/>' : '') + ex + '</svg>';
+}
+const mascotMam = mascot;
+mascot = function(mood, cls){ return (S.profile && S.profile.buddy === 'mam') ? mascotMam(mood, cls) : buddySvg(mood, cls); };
+
+/* ---------- độ thân thiết: lớn dần theo số ngày bạn chăm sóc bản thân ---------- */
+function bondDays(){ const set = new Set(); S.logs.forEach(l => set.add(l.d)); (S.mindLog || []).forEach(l => set.add(l.d)); (S.readLog || []).forEach(l => set.add(l.d)); return set.size; }
+function bondLv(){ const n = bondDays(), T = [0, 3, 7, 15, 30, 60, 100, 180]; let lv = 1; T.forEach((t, i) => { if(n >= t) lv = i + 1; }); return {lv:Math.min(8, lv), n, next:T[Math.min(7, lv)] || null}; }
+function callU(){ return (S.profile && S.profile.callName) || 'cậu'; }
+function capF(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+function pickOne(a, seed){ return a[Math.abs(seed == null ? Math.floor(Math.random() * 1e6) : seed) % a.length]; }
+
+/* ---------- lời Hana trên trang Hôm nay: theo ngữ cảnh, không cằn nhằn ---------- */
+function buddyLine(PL2){
+  const t = todayStr(), h = new Date().getHours(), u = callU(), f = FX(), R = REM(), seed = dayOfYear() * 7 + h;
+  if(PL2 && PL2.n && PL2.dn === PL2.n) return {t:pickOne(['Xong hết hôm nay rồi! ' + capF(u) + ' giỏi quá, tớ tự hào lắm.', 'Hoàn thành cả ngày luôn! Giờ nghỉ ngơi thật thoải mái nhé.', 'Hôm nay ' + u + ' làm tròn hết rồi. Thưởng cho mình một giấc ngủ ngon nha.'], seed), mood:'proud'};
+  if(h >= 23 || h < 5) return {t:pickOne(['Khuya rồi đó ' + u + '. Mai tớ vẫn ở đây, đi ngủ thôi nào.', 'Đặt điện thoại xuống, hít thở chậm ba hơi rồi ngủ nhé. Tớ canh giấc cho.', 'Nếu đang OT thì cố nốt rồi nghỉ nha. Bấm "OT, thức khuya" để tớ dời buổi tập sáng mai.'], seed), mood:'sleep'};
+  if(f.late && f.late.d >= addDays(t, -1)) return {t:'Hôm qua ' + u + ' thức khuya rồi. Hôm nay tớ đã làm nhẹ đi, cứ từ từ thôi.', mood:'worried'};
+  if(missMany() >= 2) return {t:pickOne(['Mấy hôm nay bận phải không? Không sao đâu, tớ đã xếp lại cho nhẹ hơn. Làm một chút thôi cũng được.', 'Quay lại là giỏi rồi. Hôm nay chỉ cần bắt đầu thôi, tớ không bắt bù đâu.'], seed), mood:'love'};
+  if(R.on && R.read.on && R.read.days.includes(new Date().getDay()) && h >= 18 && !S.readLog.some(x => x.d === t)) return {t:'Tối nay là ngày đọc sách đó. Mở Kindle đọc vài trang nhé, đọc xong nhớ ghi % để tớ khen!', mood:'happy'};
+  if(R.on && R.water.on && h >= 14 && typeof waterMl === 'function' && waterMl(t) < 750) return {t:'Chiều rồi mà ' + u + ' mới uống ít nước lắm. Một cốc thôi, tớ uống cùng nè.', mood:'wink'};
+  if(h < 11) return {t:pickOne(['Chào buổi sáng ' + u + '! Một cốc nước rồi mình bắt đầu nhé.', 'Sáng nay ' + u + ' thấy thế nào? Mệt thì chạm vào tớ, mình chỉnh nhẹ lại.', 'Hôm nay chỉ cần hơn hôm qua một chút thôi. Tớ đi cùng ' + u + '.'], seed), mood:'hi'};
+  if(document.documentElement.dataset.vibe === 'chill' && h >= 13){ const ch = pickOne(['Pha một cốc trà, thở chậm một chút với tớ nhé.', 'Không cần vội đâu. Từng việc nhỏ một thôi.', 'Bật chút tiếng mưa, mình ngồi yên một phút nhé.', 'Hôm nay ' + u + ' đã làm đủ nhiều rồi. Nhẹ nhàng thôi.', 'Tớ đang nhâm nhi trà nè. ' + capF(u) + ' uống nước chưa?'], seed + 3); if(seed % 3 !== 0) return {t:ch, mood:pickOne(['tea','cozy','calm'], seed)}; }
+  return {t:pickOne(MAS_LINES.concat(['Chạm vào tớ nếu ' + u + ' mệt, bận hay chỉ muốn được khen nha.', 'Ngồi lâu rồi đó, đứng dậy vươn vai với tớ một chút nào.', 'Đều đặn thắng cường độ. Tớ thích ' + u + ' cứ từ từ như vậy.']), seed), mood:pickOne(['calm','happy','wink','hi'], seed)};
+}
+
+/* ---------- trò chuyện với Hana ---------- */
+const BD_FUN = ['Biết không, đi bộ 10 phút sau bữa ăn giúp đường huyết ổn định hơn đó.', 'Cơ bắp lớn lên lúc nghỉ chứ không phải lúc tập. Nên ngủ đủ là đang tập luyện đấy!', 'Tớ đếm rồi: đọc 20 phút mỗi ngày là khoảng 15 cuốn mỗi năm.', 'Cười một cái nào. Cười cũng làm cơ mặt vận động đó, hì.', 'Một ngày lười không làm hỏng gì cả. Hai ngày liền thì tớ sẽ nhắc nhẹ thôi.', 'Hít vào 4 nhịp, thở ra 6 nhịp. Thở ra dài hơn giúp tim chậm lại, thử cùng tớ nhé.'];
+function buddyReply(k){
+  const u = callU(), r = weekRange(), ad = activeDays(r), g = S.profile.activeGoal, ms = mindStats(), b = bondLv();
+  const tItem = (() => { try{ const sc = weekSchedule(mondayOf(todayStr())); return sc.days[miOf(todayStr())].items.find(it => it.key && !isDone(it) && it.kind !== 'log' && it.kind !== 'rest'); }catch(e){ return null; } })();
+  switch(k){
+    case 'tired': return {mood:'worried', t:'Mệt thì nghỉ cũng là một phần của tập luyện. Hôm nay mình làm bản nhẹ 8 phút, hoặc chỉ thở 3 phút thôi cũng được. ' + capF(u) + ' chọn nhé.', acts:(tItem && tItem.kind === 'workout' ? '<button class="chip" data-act="slot-lite" data-key="' + tItem.key + '">Bản 8 phút nhẹ</button>' : '') + '<button class="chip" data-act="breath-start" data-k="' + (BREATHS.reso ? 'reso' : Object.keys(BREATHS)[0]) + '" data-m="3">Thở 3 phút</button>'};
+    case 'ot': return {mood:'worried', t:'Lại OT à… vất vả cho ' + u + ' rồi. Để tớ dời buổi tập sang ngày rảnh, mấy hôm tới làm nhẹ đi. Ngủ trước đã, sức khỏe quan trọng hơn lịch tập.', acts:'<button class="chip" data-act="ot-open">Dời buổi, làm nhẹ đi</button>'};
+    case 'praise': return {mood:'proud', t:'Tuần này ' + u + ' đã vận động ' + ad + '/' + g + ' ngày' + (ms.streak ? ', thiền ' + ms.streak + ' ngày liền' : '') + '. ' + (ad >= g ? 'Đạt mục tiêu luôn rồi, giỏi quá trời!' : ad ? 'Từng ngày một như vậy là rất tốt. Tớ thấy hết đó!' : 'Chưa sao cả, hôm nay bắt đầu là đẹp nhất.') + ' Mình đã chăm sóc bản thân được ' + b.n + ' ngày rồi.'};
+    case 'today': return tItem ? {mood:'think', t:'Hôm nay còn: ' + (tItem.run ? tItem.run.title + ' ' + num(tItem.run.km) + ' km' : tItem.title) + '. Sẵn sàng thì mình bắt đầu, chưa sẵn thì tớ đợi.', acts:tItem.kind === 'workout' ? '<button class="chip" data-act="slot-start" data-key="' + tItem.key + '">Bắt đầu cùng ' + BD.name + '</button>' : ''} : {mood:'happy', t:'Hôm nay không còn buổi tập nào. Đọc sách, thiền hay đi ngủ sớm đều tuyệt cả.'};
+    case 'fun': return {mood:'wink', t:pickOne(BD_FUN)};
+    case 'pat': return {mood:pickOne(['love','happy','cry']), t:pickOne(['Hì hì… ' + u + ' xoa đầu tớ à. Ngại quá đi.', 'Cảm ơn ' + u + '. Có ' + u + ' tập cùng là tớ vui rồi.', 'Tớ sẽ cố gắng đồng hành với ' + u + ' thật lâu nha.'])};
+    case 'sad': return {mood:'cry', t:'Tớ ở đây nè. Không cần cố tỏ ra ổn đâu. Mình thở cùng nhau một chút, hoặc ' + u + ' kể tớ nghe trong phần Hỏi HLV cũng được.', acts:'<button class="chip" data-act="sos-open">Bình tĩnh ngay</button>'};
+    case 'thanks': return {mood:'love', t:'Tớ mới phải cảm ơn ' + u + ' vì đã chăm sóc bản thân mỗi ngày. Mai gặp lại nhé!'};
+  }
+  const L = buddyLine(); return {mood:L.mood, t:L.t};
+}
+function openBuddy(k){
+  const r = buddyReply(k), b = bondLv();
+  openSheet(BD.name + ' · bạn đồng hành', buddySvg(r.mood, 'bd-big') +
+    '<p class="bd-bond">Thân thiết cấp ' + b.lv + ' <b>' + '♥'.repeat(Math.min(5, Math.ceil(b.lv / 1.6))) + '</b>' + (b.next ? ' · thêm ' + (b.next - b.n) + ' ngày nữa lên cấp' : '') + '</p>' +
+    '<div class="bd-say">' + esc(softT(r.t)) + '</div>' + (r.acts ? '<div class="chips" style="justify-content:center">' + r.acts + '</div>' : '') +
+    '<div class="chips" style="margin-top:12px">' + [['tired','Mình mệt quá'],['ot','Mình OT, thức khuya'],['praise','Khen mình đi'],['today','Hôm nay tập gì?'],['sad','Mình đang buồn'],['fun','Kể gì đó đi'],['pat','Xoa đầu ' + BD.name],['thanks','Cảm ơn nhé']].map(([v, l]) => '<button class="chip mini" data-act="buddy-say" data-v="' + v + '">' + l + '</button>').join('') + '</div>' +
+    '<p class="small muted" style="margin-top:10px"><button class="linkish small" data-act="buddy-set">Đổi cách xưng hô, bạn đồng hành</button></p>');
+}
+function openBuddySet(){
+  const p = S.profile;
+  openSheet('Bạn đồng hành', '<div class="field"><span>Chọn bạn đồng hành</span><div class="chips" id="bdWho">' + [['may','Mây (mới)'],['hana','Hana'],['mam','Mầm']].map(([v, l]) => '<button class="chip" data-act="toggle-one" data-v="' + v + '" aria-pressed="' + ((p.buddy || 'may') === v) + '">' + l + '</button>').join('') + '</div></div>' +
+    '<div class="field"><span>' + BD.name + ' gọi bạn là</span><div class="chips" id="bdCall">' + ['cậu','bạn','anh','chị','em'].map(v => '<button class="chip" data-act="toggle-one" data-v="' + v + '" aria-pressed="' + (callU() === v) + '">' + v + '</button>').join('') + '</div></div>' +
+    '<div class="field"><span>Phong cách giao diện</span><div class="chips" id="bdVibe">' + [['chill','Thư thả (dịu, chậm)'],['bright','Tươi sáng']].map(([v, l]) => '<button class="chip" data-act="toggle-one" data-v="' + v + '" aria-pressed="' + ((p.vibe || 'chill') === v) + '">' + l + '</button>').join('') + '</div></div>' +
+    '<div class="field"><span>' + BD.name + ' phản ứng khi bạn dùng app</span><div class="chips" id="bdReactSel">' + [['all','Đổi mặt và nói'],['face','Chỉ đổi mặt'],['off','Ẩn bạn đồng hành nổi']].map(([v, l]) => '<button class="chip" data-act="toggle-one" data-v="' + v + '" aria-pressed="' + ((p.bdReact || 'all') === v) + '">' + l + '</button>').join('') + '</div></div>' +
+    '<label class="field"><span>Hoặc gọi bằng tên</span><input id="bdName" maxlength="20" value="' + esc(['cậu','bạn','anh','chị','em'].includes(callU()) ? '' : callU()) + '" placeholder="ví dụ: Minh"></label>' +
+    '<div class="btn-col"><button class="btn primary" data-act="buddy-save">Lưu</button></div>');
+}
+
+/* ---------- dời buổi sang tuần khác + OT / thức khuya ---------- */
+function applyVibe(){ const v = (S.profile && S.profile.vibe) || 'chill'; if(v === 'chill') document.documentElement.dataset.vibe = 'chill'; else delete document.documentElement.dataset.vibe; }
+function CR(){ const f = FX(); f.carry = f.carry || {}; return f.carry; }
+function dayFree(d, it){
+  let sc; try{ sc = weekSchedule(mondayOf(d)); }catch(e){ return false; }
+  const dd = sc.days[miOf(d)];
+  if(dd.items.some(x => (x.kind === 'workout' && !x.addon && !x.rec) || x.kind === 'test')) return false;
+  if(dd.items.some(x => x.kind === 'run' && x.run && ['long','quality'].includes(x.run.type))) return false;
+  const legs = ['mong-dui','chan-chay','san-chac'].includes(it.focus);
+  if(legs){ try{ const nx = weekSchedule(mondayOf(addDays(d, 1))).days[miOf(addDays(d, 1))]; if(nx.items.some(x => x.kind === 'run' && x.run && x.run.type === 'long')) return false; }catch(e){} }
+  return true;
+}
+function carryTarget(it, from){ for(let i = 1; i <= 21; i++){ const d = addDays(from, i); if(dayFree(d, it)) return d; } return null; }
+function carryPut(it, to, from){ CR()[it.key] = {to, from:from || todayStr(), it:{kind:'workout', focus:it.focus, min:it.min, title:it.title, rec:!!it.rec, quiet:!!it.quiet}}; }
+function otApply(){
+  const t = todayStr(), f = FX(), sc = weekSchedule(mondayOf(t)), day = sc.days[miOf(t)], out = [];
+  day.items.filter(it => it.key && it.kind !== 'log' && !isDone(it)).forEach(it => {
+    if(it.kind === 'workout' && !it.addon){ const to = carryTarget(it, t); if(to){ carryPut(it, to, t); out.push('“' + it.title + '” sang ' + MI_LONG[miOf(to)] + ' ' + viDate(to)); } else { f.miss[it.key] = {why:'skip', d:t, ot:1}; out.push('“' + it.title + '” bỏ qua, không bù'); } }
+    else if(it.kind === 'run' || it.addon){ f.miss[it.key] = {why:'skip', d:t, ot:1}; out.push('“' + (it.run ? it.run.title : it.title) + '” bỏ qua, không bù'); }
+  });
+  f.late = {d:t}; persist(); return out;
+}
+function openOT(){
+  const t = todayStr(), sc = weekSchedule(mondayOf(t)), its = sc.days[miOf(t)].items.filter(it => it.key && it.kind !== 'log' && !isDone(it));
+  openSheet('OT, thức khuya', buddySvg('worried', 'bd-big') + '<div class="bd-say">Vất vả rồi. Ngủ đủ quan trọng hơn một buổi tập. Tớ sẽ:</div><ul class="tips">' +
+    '<li><b>Dời buổi tập hôm nay</b>' + (its.length ? its.map(it => esc(it.run ? it.run.title : it.title)).join(', ') + ' sang ngày rảnh gần nhất, kể cả tuần sau. Buổi chạy thì bỏ qua, không bắt chạy bù.' : 'Hôm nay không còn buổi nào, tớ chỉ làm nhẹ mấy ngày tới.') + '</li>' +
+    '<li><b>Làm nhẹ 10% hôm nay và ngày mai</b>Để cơ thể hồi lại sau khi thiếu ngủ.</li><li><b>Không dồn bài bù</b>Bỏ lỡ vì OT không bị cộng thêm vào các buổi sau.</li></ul>' +
+    '<div class="btn-col"><button class="btn primary" data-act="ot-apply">Làm vậy đi</button>' + (its.some(it => it.kind === 'workout') ? '<button class="btn ghost" data-act="slot-lite" data-key="' + its.find(it => it.kind === 'workout').key + '">Vẫn tập, bản 8 phút nhẹ</button>' : '') + '</div>');
+}
+function carryChipsHtml(it, d){
+  const c = CR()[it.key];
+  if(c) return '<p class="small" style="margin-top:6px">Đã dời từ ' + viDate(c.from) + '. <button class="linkish small" data-act="carry-undo" data-k="' + it.key + '">Trả về lịch cũ</button></p>';
+  const m2 = addDays(mondayOf(d), 7), ds = []; for(let i = 0; i < 14; i++) ds.push(addDays(m2, i));
+  return '<p class="small muted" style="margin-top:6px">Hoặc dời sang tuần sau, tuần sau nữa:</p><div class="chips" style="margin-top:4px"><button class="chip mini" data-act="carry-auto" data-k="' + it.key + '" data-d="' + d + '">Tự chọn ngày rảnh</button>' +
+    ds.map(x => '<button class="chip mini" data-act="carry-to" data-k="' + it.key + '" data-d="' + d + '" data-v="' + x + '">' + MI_SHORT[miOf(x)] + ' ' + viDate(x) + '</button>').join('') + '</div>';
+}
+function carryGc(){ const c = CR(), lim = addDays(todayStr(), -28); Object.keys(c).forEach(k => { if(c[k].to < lim) delete c[k]; }); }
+
+/* ---------- nhắc nhở: tạo lịch nhắc cho app Lịch của iPhone ---------- */
+function REM(){ const p = S.profile || {}; const r = p.remind = p.remind || {}; r.water = r.water || {on:true, times:['09:30','14:00','17:00']}; r.read = r.read || {on:true, days:[1,3,5,0], time:'21:30'}; r.move = r.move || {on:false, days:[2,4,6], time:'19:00'}; if(r.on == null) r.on = true; return r; }
+const RM_TXT = {
+  water:['{bd} nhắc nhẹ: một cốc nước nhé 💧','Uống vài ngụm nước rồi làm tiếp nha','Nước nè! Cơ thể cảm ơn cậu đó','Nghỉ mắt 1 phút, uống cốc nước nào','Một cốc nước cho buổi chiều tỉnh táo','Đầy bình chưa? Rót thêm một cốc nhé','{bd} đang uống nước, cậu uống cùng không?'],
+  read:['Tối nay đọc vài trang Kindle nhé 📖','Ngày đọc sách nè, 20 phút thôi là đủ','Cất điện thoại, mở Kindle một chút nha','Đọc xong nhớ ghi % vào Nhịp 21 để {bd} khen','Một chương sách trước khi ngủ nhé','Đọc ít cũng được, quan trọng là đều','{bd} chờ nghe cậu kể sách hôm nay đó'],
+  move:['Tới giờ vận động rồi, mở Nhịp 21 nhé 💪','Hôm nay tập nhẹ thôi cũng được','Mệt thì làm bản 8 phút, {bd} tập cùng','Xỏ giày vào là đã xong một nửa','Bận quá thì bấm OT, {bd} xếp lại cho','Vài phút vận động cho đầu óc nhẹ đi','{bd} đợi cậu ở buổi tập hôm nay']};
+function icsEsc(s){ return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
+function icsFold(line){ const enc = new TextEncoder(); const out = []; let cur = '', n = 0; for(const ch of line){ const b = enc.encode(ch).length; if(n + b > 73){ out.push(cur); cur = ' '; n = 1; } cur += ch; n += b; } out.push(cur); return out.join('\r\n'); }
+function icsBuild(){
+  const R = REM(), BY = ['SU','MO','TU','WE','TH','FR','SA'], L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Nhip21//Nhac nho//VI','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Nhịp 21 nhắc nhở'];
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), t0 = todayStr();
+  let n = 0;
+  const ev = (wd, time, txt, k) => {
+    txt = softT(String(txt).replace(/\{bd\}/g, BD.name));
+    let d = t0; for(let i = 0; i < 7; i++){ if(parse(d).getDay() === wd) break; d = addDays(d, 1); }
+    const dt = d.replace(/-/g, '') + 'T' + time.replace(':', '') + '00';
+    L.push('BEGIN:VEVENT', 'UID:nhip21-' + k + '-' + wd + '-' + time.replace(':', '') + '@nhip21', 'DTSTAMP:' + stamp, 'DTSTART:' + dt, 'DURATION:PT5M', 'RRULE:FREQ=WEEKLY;BYDAY=' + BY[wd], 'SUMMARY:' + icsEsc(txt), 'TRANSP:TRANSPARENT',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(txt), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'); n++;
+  };
+  if(R.water.on) R.water.times.filter(Boolean).slice(0, 4).forEach((tm, j) => [0,1,2,3,4,5,6].forEach(wd => ev(wd, tm, RM_TXT.water[(wd + j * 3) % 7], 'water' + j)));
+  if(R.read.on) R.read.days.forEach(wd => ev(wd, R.read.time, RM_TXT.read[wd % 7], 'read'));
+  if(R.move.on) R.move.days.forEach(wd => ev(wd, R.move.time, RM_TXT.move[wd % 7], 'move'));
+  L.push('END:VCALENDAR');
+  return {ics:L.map(icsFold).join('\r\n') + '\r\n', n};
+}
+async function icsExport(){
+  const {ics, n} = icsBuild(); if(!n){ toast('Chưa bật nhắc nhở nào.'); return; }
+  const name = 'Nhip21-nhac-nho.ics', file = new File([ics], name, {type:'text/calendar'});
+  try{ if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:'Nhịp 21 nhắc nhở'}); return; } }catch(e){ if(e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+function remTimesHtml(){ return REM().water.times.map((tm, i) => '<input type="time" class="rm-w" data-i="' + i + '" value="' + tm + '" style="width:auto">').join(' '); }
+function openRemind(){
+  const R = REM(), dayChips = (id, sel) => '<div class="chips" id="' + id + '">' + [1,2,3,4,5,6,0].map(d => '<button class="chip mini" data-act="toggle-multi" data-v="' + d + '" aria-pressed="' + sel.includes(d) + '">' + ['CN','T2','T3','T4','T5','T6','T7'][d] + '</button>').join('') + '</div>';
+  openSheet('Nhắc nhở nhẹ nhàng', '<p class="small">iPhone không cho web app tự gửi thông báo khi đã đóng. Cách ổn định nhất: Nhịp 21 tạo các lời nhắc vào <b>app Lịch</b> của iPhone, Lịch sẽ báo đúng giờ kể cả khi tắt app. Mỗi lời nhắc một câu khác nhau, ít và nhẹ nhàng.</p>' +
+    '<label class="check"><input type="checkbox" id="rmWaterOn"' + (R.water.on ? ' checked' : '') + '> Uống nước (tối đa 4 lần/ngày)</label><div class="field" id="rmWaterT">' + remTimesHtml() + ' <button class="linkish small" data-act="rm-wadd">+ thêm giờ</button> <button class="linkish small" data-act="rm-wdel">bớt</button></div>' +
+    '<label class="check"><input type="checkbox" id="rmReadOn"' + (R.read.on ? ' checked' : '') + '> Đọc sách (Kindle) vào các ngày</label>' + dayChips('rmReadD', R.read.days) + '<label class="field"><span>Giờ nhắc đọc</span><input type="time" id="rmReadT" value="' + R.read.time + '" style="width:auto"></label>' +
+    '<label class="check"><input type="checkbox" id="rmMoveOn"' + (R.move.on ? ' checked' : '') + '> Vận động vào các ngày</label>' + dayChips('rmMoveD', R.move.days) + '<label class="field"><span>Giờ nhắc vận động</span><input type="time" id="rmMoveT" value="' + R.move.time + '" style="width:auto"></label>' +
+    '<label class="check"><input type="checkbox" id="rmApp"' + (R.on ? ' checked' : '') + '> ' + BD.name + ' nhắc khéo trên trang Hôm nay khi mở app</label>' +
+    '<div class="btn-col"><button class="btn primary" data-act="rm-save">Lưu và thêm vào Lịch iPhone</button><button class="btn ghost" data-act="rm-saveonly">Chỉ lưu</button></div>' +
+    '<p class="small muted" style="margin-top:10px"><b>Lần đầu:</b> bấm nút trên, chọn mở bằng Lịch (hoặc Lưu vào Tệp rồi mở file), bấm <b>Thêm tất cả</b>, chọn lịch <b>“Nhịp 21”</b> (tạo trước trong app Lịch: Lịch › Thêm lịch).<br><b>Muốn tắt:</b> app Lịch › Lịch › bỏ chọn hoặc xóa lịch “Nhịp 21”. <b>Đổi giờ:</b> xóa lịch đó rồi thêm lại file mới.<br>Nếu bấm không có gì xảy ra: mở app bằng Safari (không phải từ Màn hình chính) rồi thử lại.</p>');
+}
+
+/* ---------- sách nói của bạn (Radio Sách hoặc trang bất kỳ) ---------- */
+function mineAB(){ const L = LSN(); L.mine = L.mine || []; return L.mine; }
+function mineAsBka(id){ const x = mineAB().find(y => y.id === id); return x ? [x.id, x.title, x.author || 'Sách bạn thêm', x.dur || '0:00:00', x.url] : null; }
+function abUrlOf(id){ const x = mineAB().find(y => y.id === id); return x ? x.url : bkaUrl(id); }
+function mineHtml(){
+  const M = mineAB();
+  return '<section class="sec"><div class="sec-h"><h2>Sách nói của bạn</h2><button class="linkish small" data-act="ab-mine-add">Thêm sách nói</button></div>' +
+    '<div class="btn-row"><a class="btn small ghost" href="https://radiosach.com/sach" target="_blank" rel="noopener">Tất cả sách trên Radio Sách</a><a class="btn small ghost" href="' + BKA_URL + '" target="_blank" rel="noopener">Giọng Bookaholic</a></div>' +
+    (M.length ? '<div class="list" style="margin-top:8px">' + M.map(x => { const done = bkaDone(x.id), tot = x.dur ? hmsMin(x.dur) : 0; return '<div class="ab"><div><h3>' + esc(x.title) + '</h3><p class="small muted">' + esc(x.author || '') + (tot ? ' · ' + fmtHm(tot) : '') + (done ? ' · đã nghe ' + fmtHm(done) + (tot ? ' (' + Math.min(100, Math.round(done / tot * 100)) + '%)' : '') : '') + '</p></div><div class="ab-b"><a class="btn small primary" href="' + esc(x.url) + '" target="_blank" rel="noopener" data-ab="' + x.id + '">Nghe</a><button class="btn small ghost" data-act="ab-log" data-id="' + x.id + '" data-m="30">+30 phút</button><button class="btn small ghost" data-act="ab-mine-del" data-id="' + x.id + '">Xóa</button></div></div>'; }).join('') + '</div>'
+      : '<p class="small muted" style="margin-top:8px">Mở Radio Sách, tìm cuốn bạn thích, chép đường link của trang sách rồi bấm Thêm sách nói. App nhớ link, đếm phút đã nghe, tính vào mục tiêu đọc.</p>') + '</section>';
+}
+function openMineAdd(){ openSheet('Thêm sách nói', '<label class="field"><span>Tên sách</span><input id="abT"></label><label class="field"><span>Tác giả, giọng đọc (không bắt buộc)</span><input id="abA"></label><label class="field"><span>Link trang nghe</span><input id="abU" inputmode="url" placeholder="https://radiosach.com/sach/..."></label><label class="field"><span>Tổng thời lượng (giờ:phút, không bắt buộc)</span><input id="abD" placeholder="ví dụ 6:30"></label><div class="btn-col"><button class="btn primary" data-act="ab-mine-save">Lưu</button></div>'); }
+
+Object.assign(ACT, {
+  'buddy': () => openBuddy(),
+  'buddy-say': b => openBuddy(b.dataset.v),
+  'buddy-set': () => openBuddySet(),
+  'buddy-save': () => { const p = S.profile, w = $('#bdWho [aria-pressed="true"]'), c = $('#bdCall [aria-pressed="true"]'), nm = ($('#bdName').value || '').trim(); p.buddy = w ? w.dataset.v : 'may'; p.callName = nm || (c ? c.dataset.v : 'cậu'); const vb = $('#bdVibe [aria-pressed="true"]'); p.vibe = vb ? vb.dataset.v : 'chill'; const rs = $('#bdReactSel [aria-pressed="true"]'); p.bdReact = rs ? rs.dataset.v : 'all'; applyVibe(); persist(); try{ bdLayout(); }catch(e){} closeSheet(); renderAll(); toast(p.buddy === 'mam' ? 'Đã dùng lại bạn Mầm.' : BD.name + ' sẽ gọi bạn là “' + p.callName + '”.'); },
+  'chill-snd': () => { try{ ensureAudio(); }catch(e){} if(UI.chillSnd){ UI.chillSnd = false; try{ Mix.stop(2); }catch(e){} } else { const h = new Date().getHours(); UI.chillSnd = true; try{ Mix.play(h >= 19 || h < 6 ? [{k:'rain', v:0.7}, {k:'fire', v:0.35}] : [{k:'stream', v:0.6}, {k:'birds', v:0.3}], 0.35); }catch(e){} } rerender(); },
+  'ot-open': () => openOT(),
+  'ot-apply': () => { const out = otApply(); closeSheet(); renderAll(); toast(out.length ? 'Đã xếp lại: ' + out.join('; ') + '. Mấy hôm tới nhẹ hơn 10%.' : 'Hôm nay và mai sẽ nhẹ hơn 10%. Ngủ ngon nhé.'); },
+  'carry-auto': b => { const it = findItem(b.dataset.k); if(!it) return; const to = carryTarget(it, b.dataset.d || todayStr()); if(!to){ toast('3 tuần tới chưa có ngày trống. Thử chọn ngày cụ thể.'); return; } carryPut(it, to, b.dataset.d); persist(); closeSheet(); renderAll(); toast('Đã dời sang ' + MI_LONG[miOf(to)] + ' ' + viDate(to) + '.'); },
+  'carry-to': b => { const it = findItem(b.dataset.k); if(!it) return; carryPut(it, b.dataset.v, b.dataset.d); persist(); closeSheet(); renderAll(); toast('Đã dời sang ' + MI_LONG[miOf(b.dataset.v)] + ' ' + viDate(b.dataset.v) + '.'); },
+  'carry-undo': b => { delete CR()[b.dataset.k]; persist(); closeSheet(); renderAll(); toast('Đã trả buổi về lịch cũ.'); },
+  'remind-open': () => openRemind(),
+  'toggle-multi': b => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); },
+  'rm-wadd': () => { const R = REM(); if(R.water.times.length < 4){ R.water.times.push('16:00'); } $('#rmWaterT').innerHTML = remTimesHtml() + ' <button class="linkish small" data-act="rm-wadd">+ thêm giờ</button> <button class="linkish small" data-act="rm-wdel">bớt</button>'; },
+  'rm-wdel': () => { const R = REM(); if(R.water.times.length > 1) R.water.times.pop(); $('#rmWaterT').innerHTML = remTimesHtml() + ' <button class="linkish small" data-act="rm-wadd">+ thêm giờ</button> <button class="linkish small" data-act="rm-wdel">bớt</button>'; },
+  'rm-save': () => { rmRead(); persist(); icsExport(); },
+  'rm-saveonly': () => { rmRead(); persist(); closeSheet(); renderAll(); toast('Đã lưu cài đặt nhắc nhở.'); },
+  'ab-mine-add': () => openMineAdd(),
+  'ab-mine-save': () => { const t = ($('#abT').value || '').trim(), u = ($('#abU').value || '').trim(); if(!t || !/^https?:\/\//i.test(u)){ toast('Nhập tên sách và link bắt đầu bằng https://'); return; } let d = ($('#abD').value || '').trim(); if(d && /^\d+:\d+$/.test(d)) d += ':00'; else if(d && /^\d+$/.test(d)) d += ':00:00'; mineAB().push({id:'my' + uid(), title:t.slice(0, 120), author:($('#abA').value || '').trim().slice(0, 80), url:u.slice(0, 500), dur:/^\d+:\d+:\d+$/.test(d) ? d : ''}); persist(); closeSheet(); renderAll(); toast('Đã thêm “' + t + '”.'); },
+  'ab-mine-del': b => { const L = LSN(); L.mine = mineAB().filter(x => x.id !== b.dataset.id); if(L.cur === b.dataset.id) L.cur = null; persist(); renderAll(); }
+});
+function rmRead(){
+  const R = REM();
+  R.water.on = $('#rmWaterOn').checked; R.water.times = [...document.querySelectorAll('.rm-w')].map(x => x.value).filter(Boolean).slice(0, 4);
+  R.read.on = $('#rmReadOn').checked; R.read.days = [...document.querySelectorAll('#rmReadD [aria-pressed="true"]')].map(x => +x.dataset.v); R.read.time = $('#rmReadT').value || '21:30';
+  R.move.on = $('#rmMoveOn').checked; R.move.days = [...document.querySelectorAll('#rmMoveD [aria-pressed="true"]')].map(x => +x.dataset.v); R.move.time = $('#rmMoveT').value || '19:00';
+  R.on = $('#rmApp').checked;
+}
+
+/* ================= v2.7.1: Hana phản ứng theo từng thao tác của bạn ================= */
+document.head.insertAdjacentHTML('beforeend', '<style>' +
+  '.bd-dock{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 128px);z-index:30;display:flex;align-items:flex-end;gap:6px;pointer-events:none;transition:opacity .35s ease,transform .35s ease}' +
+  '.bd-dock.up{top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto;z-index:45;align-items:flex-start}' +
+  '.bd-dock[hidden]{display:none}' +
+  '.bd-dock .bd-btn{pointer-events:auto;border:0;padding:0;background:var(--surface);border-radius:50%;width:58px;height:58px;box-shadow:var(--shadow);display:grid;place-items:center;flex:none}' +
+  '.bd-dock.up .bd-btn{width:46px;height:46px}' +
+  '.bd-dock .bd-btn svg{width:100%;height:100%;animation:none}' +
+  '.bd-dock .bd-pop{pointer-events:none;max-width:min(230px,62vw);background:var(--surface);color:var(--ink);border-radius:16px 16px 4px 16px;padding:8px 11px;font-size:.86rem;line-height:1.35;box-shadow:var(--shadow);opacity:0;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease}' +
+  '.bd-dock.up .bd-pop{border-radius:16px 4px 16px 16px}' +
+  '.bd-dock .bd-pop.on{opacity:1;transform:none}' +
+  '.bd-pulse{animation:bdPulse .5s ease}@keyframes bdPulse{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}' +
+  '@media (prefers-reduced-motion:reduce){.bd-pulse{animation:none}.bd-dock .bd-pop{transition:none}}' +
+  '</style>');
+const BR = {mood:'hi', lastSay:0, lastAct:Date.now(), dozing:false, hideAt:0, popT:null, inputSaid:0, heroText:null, heroT:null};
+function bdMode(){ return (S.profile && S.profile.bdReact) || 'all'; }
+function bdMood(m){ if(!S.profile || S.profile.buddy !== 'mam') return m; return {happy:'cheer', proud:'cheer', love:'cheer', wink:'cheer', strong:'strong', sleep:'sleep', tired:'sleep', hi:'hi'}[m] || 'calm'; }
+function bdDockEl(){
+  let d = $('#bdDock');
+  if(!d){ document.body.insertAdjacentHTML('beforeend', '<div class="bd-dock" id="bdDock" hidden><div class="bd-pop" id="bdPop" aria-live="polite"></div><button class="bd-btn" id="bdBtn" data-act="buddy" aria-label="Trò chuyện với ' + BD.name + '"></button></div>'); d = $('#bdDock'); }
+  return d;
+}
+function bdOverlay(){ return ['player','runner','calm','track'].some(id => { const e = $('#' + id); return e && !e.hidden; }); }
+function bdSheetOpen(){ const e = $('#sheet'); return !!(e && !e.hidden); }
+function bdHeroMode(){ return UI.view === 'hom-nay' && !bdSheetOpen() && !!$('.hero svg'); }
+function bdLayout(){
+  if(!S.profile) return; const d = bdDockEl();
+  d.hidden = bdMode() === 'off' || bdOverlay() || bdHeroMode() || !$('#tabs') || $('#tabs').hidden && !bdSheetOpen();
+  d.classList.toggle('up', bdSheetOpen());
+  if(!d.hidden){ const b = $('#bdBtn'); if(b.dataset.m !== BR.mood + '|' + (S.profile.buddy || '')){ b.innerHTML = mascot(bdMood(BR.mood), 'bd-mini'); b.dataset.m = BR.mood + '|' + (S.profile.buddy || ''); } }
+}
+/* đổi biểu cảm (và nói một câu ngắn nếu được phép) */
+function bdReact(mood, lines, opt){
+  if(!S.profile || bdMode() === 'off') return;
+  opt = opt || {}; BR.mood = mood;
+  const now = Date.now(), canSay = lines && lines.length && bdMode() === 'all' && (opt.force || now - BR.lastSay > 8000);
+  const txt = canSay ? softT(pickOne(lines)) : null; if(txt) BR.lastSay = now;
+  if(bdHeroMode()){
+    const sv = $('.hero svg'); if(sv){ const tmp = document.createElement('div'); tmp.innerHTML = mascot(bdMood(mood)); const nsv = tmp.firstElementChild; if(nsv){ nsv.classList.add('bd-pulse'); sv.replaceWith(nsv); } }
+    const bb = $('.hero + .bubble') || $('.bubble');
+    if(txt && bb){ if(BR.heroText == null) BR.heroText = bb.textContent; bb.textContent = txt; clearTimeout(BR.heroT); BR.heroT = setTimeout(() => { const b2 = $('.bubble'); if(b2 && BR.heroText != null) b2.textContent = BR.heroText; BR.heroText = null; }, 4500); }
+    return;
+  }
+  bdLayout(); const d = $('#bdDock'); if(!d || d.hidden) return;
+  const b = $('#bdBtn'); b.classList.remove('bd-pulse'); void b.offsetWidth; b.classList.add('bd-pulse');
+  if(txt){ const p = $('#bdPop'); p.textContent = txt; p.classList.add('on'); clearTimeout(BR.popT); BR.popT = setTimeout(() => p.classList.remove('on'), opt.long ? 5200 : 3400); }
+}
+function bdGreet(first){
+  const h = new Date().getHours(), u = callU(), U = capF(u);
+  if(h >= 22 || h < 5) return bdReact('sleep', ['Khuya rồi đó ' + u + '. Xem nhanh rồi đi ngủ nha.', 'Giờ này còn thức à… nhớ ngủ sớm nha.'], {force:true});
+  if(h < 11) return bdReact('hi', ['Chào buổi sáng ' + u + '!', 'Sáng rồi! ' + U + ' ngủ ngon không?', 'Ngày mới vui vẻ nha ' + u + '.'], {force:true});
+  if(h < 14) return bdReact('happy', ['Trưa rồi, nhớ ăn uống đầy đủ nha.', 'Chào buổi trưa ' + u + '!'], {force:true});
+  if(h < 18) return bdReact(document.documentElement.dataset.vibe === 'chill' ? 'tea' : 'wink', ['Chiều rồi, nghỉ tay uống cốc nước nhé.', 'Chào buổi chiều ' + u + '!'], {force:true});
+  return bdReact('cozy', ['Chào buổi tối ' + u + '. Hôm nay vất vả rồi.', 'Tối rồi, mình làm nhẹ nhàng thôi nha.'], {force:true});
+}
+/* bấm vào từng mục */
+const BD_ACT = [
+  [/^(slot-start|slot-lite|start-today|run-start|run-free|run-indoor|start-snack|ex-try|open-test)$/, 'strong', ['Cố lên! Tớ cổ vũ cậu đây.', 'Bắt đầu nhé, từ từ thôi.', 'Hít sâu một hơi, đi nào!', 'Tớ tập cùng cậu nè!']],
+  [/^(med-start|breath-start|cast-start|sound-start|focus-breath|tm-timer)$/, 'calm', ['Thả lỏng vai nào…', 'Tớ ngồi yên cùng cậu.', 'Chậm lại một chút nhé.']],
+  [/^sos-open$/, 'love', ['Tớ ở đây. Mình thở cùng nhau nhé.']],
+  [/^(sl-start|sl-bed|sl-open|sl-setup|wake-start)$/, 'sleep', ['Ngủ ngon nha, mai gặp lại.', 'Tắt màn hình sớm cho giấc ngủ sâu nhé.']],
+  [/^(focus-start|start-focus|study-now|read-now)$/, 'think', ['Tập trung nào, tớ không làm phiền đâu.', 'Đọc vui nha!', 'Một việc một lúc thôi.']],
+  [/^water-add$/, 'wink', ['Ực ực, tớ uống cùng!', 'Thêm một cốc rồi, giỏi ghê.', 'Nước nè, da sẽ cảm ơn cậu.']],
+  [/^td-toggle$/, 'cheer', ['Xong một việc rồi!', 'Gạch được một dòng, đã ghê.']],
+  [/^(ot-open)$/, 'worried', ['Lại OT à… để tớ lo lịch tập.']],
+  [/^(ot-apply)$/, 'love', ['Xếp lại rồi đó. Ngủ ngon nha.']],
+  [/(del|reset|clear|discard|clips-clear|old-trim)/, 'surprised', ['Ơ, xóa thật à?', 'Okie, dọn gọn rồi.']],
+  [/(save|^ab-log$|^log-run$|^read-log$|^td-add$|^ck-quick$|^fp-add$|^food-pick$|^sl-feel$|^ai-rpe$|^ai-why$|^cm-feel$|^wake-log$|^hk-paste$)/, 'proud', ['Ghi lại rồi nè!', 'Giỏi quá, thêm một việc tốt.', 'Tớ thấy rồi nha!']],
+  [/^(settings|goal-open|remind-open|buddy-set|journal-open|ck|coach-open|open-day|swap-open|slot-swap|plan-mode)$/, 'think', ['Chỉnh gì đây ta…', 'Để tớ xem cùng.', 'Cần gì cứ hỏi tớ nha.']],
+  [/(pause)$/, 'tea', ['Nghỉ chút cũng được.', 'Uống ngụm nước rồi tiếp nha.']],
+  [/^(pl-next|swap-to|pl-swap-to|move|carry-to|carry-auto)$/, 'wink', null],
+  [/^(chill-snd|music-play|mix-play|snd-try)$/, 'tea', ['Nghe êm ghê…']],
+  [/^(seg|toggle-one|toggle-multi|toggle-chip|week-nav|month-nav)$/, 'happy', null]
+];
+const BD_VIEW = {'van-dong':['strong', ['Vận động thôi!', 'Hôm nay mình tập gì nhỉ?', 'Cơ thể khỏe, tâm trạng cũng vui.']], 'tam-tri':['calm', ['Vào góc yên tĩnh rồi.', 'Thở chậm một chút nhé.']], 'giac-ngu':['sleep', ['Ngủ đủ là bài tập quan trọng nhất.', 'Xem giấc ngủ của cậu nào.']], 'tap-trung':['think', ['Tập trung, đọc sách, việc cần làm ở đây.', 'Một việc một lúc thôi nha.']]};
+document.addEventListener('click', e => {
+  if(!S.profile) return; const b = e.target.closest && e.target.closest('[data-act]'); if(!b) return;
+  const a = b.dataset.act; if(a === 'buddy' || a === 'buddy-say' || a === 'sheet-close') return;
+  setTimeout(() => { const r = BD_ACT.find(x => x[0].test(a)); if(r) bdReact(r[1], r[2]); else bdReact(pickOne(['happy', 'hi', 'wink']), null); }, 60);
+}, true);
+addEventListener('hashchange', () => setTimeout(() => { const v = BD_VIEW[UI.view]; if(v) bdReact(v[0], v[1]); else bdGreet(); bdLayout(); }, 80));
+/* điền thông tin */
+document.addEventListener('focusin', e => { const t = e.target; if(!S.profile || !t.matches || !t.matches('input:not([type="checkbox"]):not([type="radio"]),textarea,select')) return; const now = Date.now(); const lines = now - BR.inputSaid > 60000 ? ['Cứ từ từ điền nha.', 'Tớ đợi nè.', 'Điền gì cũng được, không cần hoàn hảo.'] : null; if(lines) BR.inputSaid = now; bdReact('think', lines); });
+document.addEventListener('change', e => { const t = e.target; if(!S.profile || !t.matches || !t.matches('input,textarea,select')) return; bdReact('happy', null); });
+/* rời app, quay lại app */
+document.addEventListener('visibilitychange', () => {
+  if(!S.profile) return;
+  if(document.hidden){ BR.hideAt = Date.now(); try{ localStorage.setItem('nhip21-bd-seen', String(Date.now())); }catch(e){} bdReact('hi', ['Đi đâu đó? Nhớ quay lại nha!', 'Tạm biệt, lát gặp lại!'], {force:true}); return; }
+  const gap = BR.hideAt ? Date.now() - BR.hideAt : 0; BR.lastAct = Date.now(); BR.dozing = false; const u = callU();
+  setTimeout(() => {
+    if(gap > 86400000) bdReact('cry', ['Lâu quá mới gặp, tớ nhớ ' + u + ' lắm!'], {force:true, long:true});
+    else if(gap > 3600000) bdReact('love', ['Nhớ ' + u + ' ghê. Hôm nay thế nào rồi?', capF(u) + ' về rồi!'], {force:true});
+    else if(gap > 120000) bdReact('happy', [capF(u) + ' quay lại rồi!', 'A, ' + u + ' đây rồi.'], {force:true});
+    else bdReact('wink', null);
+  }, 350);
+});
+/* để yên lâu: Hana ngủ gật, chạm vào thì giật mình */
+['pointerdown', 'keydown', 'scroll'].forEach(ev => addEventListener(ev, () => {
+  BR.lastAct = Date.now();
+  if(BR.dozing){ BR.dozing = false; bdReact('surprised', ['Ơ… tớ ngủ gật mất!', 'Hả? À, tớ đây tớ đây!'], {force:true}); }
+}, {passive:true, capture:true}));
+setInterval(() => { if(!S.profile || document.hidden || BR.dozing || bdOverlay()) return; if(Date.now() - BR.lastAct > 180000){ BR.dozing = true; bdReact('sleep', null); } }, 20000);
+/* phản hồi theo thông báo của app: lỗi thì phụng phịu, xong việc thì vui */
+const toastBase = toast;
+toast = function(msg, actLabel, fn){ toastBase(msg, actLabel, fn); try{ const m = String(msg || ''); if(/^(Nhập|Chọn|Chưa|Lỗi|Không )/.test(m)) bdReact(/^Lỗi/.test(m) ? 'worried' : 'pout', null); else if(/xong|Chúc mừng|đạt/i.test(m)) bdReact('cheer', null); }catch(e){} };
+/* giữ đúng chỗ khi mở/đóng bảng, vào màn tập */
+try{ const mo = new MutationObserver(() => bdLayout()); ['sheet','player','runner','calm','track','tabs'].forEach(id => { const e = document.getElementById(id); if(e) mo.observe(e, {attributes:true, attributeFilter:['hidden']}); }); }catch(e){}
+
 (function boot(){
   const local = loadLocal();
   if(local && local.profile){ S = normalize(local); try{ const c0 = S.meta.compactAt; compactOld(false); if(S.meta.compactAt !== c0) saveLocal(); }catch(e){} }
   try{ slotSwapGc(); }catch(e){}
+  try{ if(S.profile) carryGc(); }catch(e){}
+  try{ applyVibe(); }catch(e){}
+  setTimeout(() => { try{ if(!S.profile) return; bdLayout(); let seen = 0; try{ seen = +localStorage.getItem('nhip21-bd-seen') || 0; }catch(e){} if(seen && Date.now() - seen > 2 * 86400000) bdReact('cry', ['Lâu quá mới gặp, tớ nhớ ' + callU() + ' lắm!'], {force:true, long:true}); else bdGreet(true); }catch(e){} }, 700);
+  try{ const o = S && S.ai && S.ai.open; if(o){ delete S.ai.open; if((o.done || 0) >= 3){ aiRecord({focus:o.focus, plan:o.plan, done:o.done, lost:1}); aiNote('Buổi tập ' + viDate(o.d) + ' bị ngắt giữa chừng sau ' + o.done + ' phút: đã tính vào HLV, buổi sau nhẹ hơn một chút.'); } persist(); } }catch(e){}
   voiceLoad();
   route();
   loadOwn().then(() => { if(S.profile && (UI.view === 'tam-tri' || UI.view === 'giac-ngu')) renderAll(); });
