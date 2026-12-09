@@ -1,8 +1,8 @@
-// Nhịp 21 bản 3.3: mở được khi không có mạng; có mạng thì luôn lấy bản mới nhất.
+// Nhịp 21 bản 3.7: mở được khi không có mạng; có mạng thì luôn lấy bản mới nhất.
 // Giọng đọc thu sẵn (voice/) và hình động bài tập (hinh/) lấy từ bộ nhớ máy trước, không có mới tải;
 // gói giọng và gói hình nạp từ file nằm trong bộ nhớ riêng, không bị xóa khi cập nhật app.
 // Sửa cho iPhone/Safari (từ bản 2.7): file âm thanh phải trả lời được yêu cầu Range (206 Partial Content).
-const C = 'nhip21-v19', V = 'nhip21-voice', H = 'nhip21-hinh';
+const C = 'nhip21-v23', V = 'nhip21-voice', H = 'nhip21-hinh';
 const A = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(A)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== V && k !== H).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -28,6 +28,8 @@ async function rangeResponse(req, res){
 self.addEventListener('fetch', e => {
   if(e.request.method !== 'GET') return;
   const u = new URL(e.request.url);
+  // Podcast (bản 3.7): file âm thanh ở máy chủ khác, danh sách tập từ Apple: để trình duyệt tự tải, không lưu vào bộ nhớ app.
+  if(u.origin !== location.origin && (e.request.destination === 'audio' || e.request.headers.has('range') || /(^|\.)itunes\.apple\.com$|(^|\.)mzstatic\.com$/.test(u.hostname))) return;
   if(/\/voice\/[0-9a-f]{8}\.mp3$/.test(u.pathname)){
     // Bỏ header Range khi tra cache / tải mạng để luôn có đủ file, rồi tự cắt khúc theo Range.
     const plain = new Request(e.request.url);

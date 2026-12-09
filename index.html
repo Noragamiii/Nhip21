@@ -1399,6 +1399,194 @@ img.oef{display:block;width:100%;height:100%;object-fit:contain;background:#F3F4
 .hs-hero .hs-hero-i svg{width:100%;height:auto;display:block}
 @media (max-width:559px){.hs-buddy .hs-hero-i{max-width:170px}}
 </style>
+<style id="v34run">
+/* v3.4 màn hình đen chống chạm khi chạy */
+#rnLock{position:fixed;inset:0;z-index:100000;background:#000;color:#3a3a3a;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#rnLock[hidden]{display:none}
+#rnLock .lk-i{position:absolute;left:0;right:0;text-align:center;font:700 15px/1.5 var(--font-b,system-ui);transition:top 2s ease;color:#444}
+#rnLock .lk-i b{display:block;font-size:34px;color:#555;letter-spacing:.5px}
+#rnLock .lk-h{position:absolute;left:50%;bottom:calc(46px + env(safe-area-inset-bottom));transform:translateX(-50%);width:86px;height:86px;border-radius:50%;display:grid;place-items:center}
+#rnLock .lk-h svg{position:absolute;inset:0;transform:rotate(-90deg)}
+#rnLock .lk-h span{font:800 11px/1.25 var(--font-b,system-ui);color:#4a4a4a;text-align:center;max-width:64px}
+#rnLock .lk-tip{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font:600 11px var(--font-b,system-ui);color:#333}
+.rn-lockb{appearance:none;border:1.5px solid rgba(255,255,255,.35);background:none;color:inherit;border-radius:999px;padding:8px 16px;font:800 .9rem var(--font-b);margin:10px 6px 0;display:inline-flex;align-items:center;gap:6px}
+.rn-row2{display:flex;justify-content:center;flex-wrap:wrap}
+.rn-row2 .rn-mark{margin:10px 6px 0;display:inline-block}
+.rn-gapn{font-size:.82rem;opacity:.85;margin-top:8px;text-align:center}
+.rn-ap{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.18);font-size:.75rem;font-weight:800}
+</style>
+<style id="v34media">
+/* v3.4 nhạc tập trung + podcast + thanh đang phát */
+.fm{border-radius:22px;padding:16px;background:linear-gradient(135deg,#2B2C6E,#4C5FEF 60%,#7A62E0);color:#fff;position:relative;overflow:hidden}
+.fm::after{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.08)}
+.fm h2{font-size:1.15rem;margin:0;color:#fff;position:relative;z-index:1}.fm .fm-s{position:relative;z-index:1}.fm .fm-s{font-size:.85rem;opacity:.85;margin:2px 0 12px}
+.fm-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:relative;z-index:1}
+@media (min-width:620px){.fm-g{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.fm-t{appearance:none;border:0;text-align:left;border-radius:16px;padding:12px;background:rgba(255,255,255,.12);color:#fff;font:inherit;display:flex;flex-direction:column;gap:3px;min-height:84px;position:relative;transition:transform .15s,background .2s}
+.fm-t:active{transform:scale(.97)}.fm-t b{font-size:.95rem}.fm-t span{font-size:.75rem;opacity:.8;line-height:1.3}
+.fm-t[aria-pressed="true"]{background:#fff;color:#2B2C6E}
+.fm-t .fm-eq{position:absolute;right:10px;top:10px;display:none;gap:2px;align-items:flex-end;height:14px}
+.fm-t[aria-pressed="true"] .fm-eq{display:flex}
+.fm-eq i{display:block;width:3px;border-radius:2px;background:currentColor;animation:fmEq 1s ease-in-out infinite}
+.fm-eq i:nth-child(2){animation-delay:.2s}.fm-eq i:nth-child(3){animation-delay:.4s}
+@keyframes fmEq{0%,100%{height:4px}50%{height:14px}}
+.fm-c{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;position:relative;z-index:1}
+.fm-c .chip{background:rgba(255,255,255,.14);color:#fff;border-color:transparent}.fm-c .chip[aria-pressed="true"]{background:#fff;color:#2B2C6E}
+.fm-v{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.8rem;opacity:.9;position:relative;z-index:1}.fm-v input{flex:1;accent-color:#fff}
+.fm-n{font-size:.78rem;opacity:.8;margin-top:8px;position:relative;z-index:1}
+.fm-n button{appearance:none;border:0;background:none;color:#fff;text-decoration:underline;font:inherit;padding:0}
+#npBar{position:fixed;left:10px;right:10px;z-index:30;border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 10px 30px -10px rgba(20,20,60,.45),0 0 0 1px var(--line);display:flex;align-items:center;gap:10px;padding:8px 10px;max-width:560px;margin:0 auto}
+#npBar[hidden]{display:none}
+body.np-on .app{padding-bottom:calc(178px + env(safe-area-inset-bottom,0px))}
+#npBar .np-a{width:42px;height:42px;border-radius:10px;flex:none;background:linear-gradient(135deg,#4C5FEF,#7A62E0);background-size:cover;background-position:center}
+#npBar .np-t{flex:1;min-width:0;appearance:none;border:0;background:none;text-align:left;color:inherit;font:inherit;padding:0}
+#npBar .np-t b{display:block;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#npBar .np-t span{display:block;font-size:.75rem;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#npBar .np-p{position:absolute;left:14px;right:14px;bottom:3px;height:3px;border-radius:2px;background:var(--line);overflow:hidden}#npBar .np-p i{display:block;height:100%;background:var(--cobalt,#4C5FEF)}
+#npBar .np-b{appearance:none;border:0;background:none;color:inherit;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;font:800 .72rem var(--font-b)}
+#npBar .np-b.main{background:var(--ink);color:var(--surface)}
+.pd-h{display:flex;gap:12px;align-items:center;margin-bottom:10px}.pd-h img,.pd-h .pd-ph{width:72px;height:72px;border-radius:14px;object-fit:cover;flex:none;background:linear-gradient(135deg,#4C5FEF,#7A62E0)}
+.pd-h b{display:block;font-size:1rem}.pd-h span{font-size:.8rem;color:var(--ink-2)}
+.pd-e{appearance:none;border:0;background:var(--surface-2);border-radius:14px;padding:10px 12px;text-align:left;width:100%;color:inherit;font:inherit;display:flex;gap:10px;align-items:center;margin-top:6px}
+.pd-e .pd-i{flex:1;min-width:0}.pd-e b{display:block;font-size:.9rem;line-height:1.3}.pd-e span{font-size:.75rem;color:var(--ink-2)}
+.pd-e .pd-pl{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;flex:none}
+.pd-e.cur{outline:2px solid var(--cobalt,#4C5FEF)}.pd-e.done b{opacity:.6}
+.pd-e .pd-bar{height:3px;border-radius:2px;background:var(--line);margin-top:5px;overflow:hidden}.pd-e .pd-bar i{display:block;height:100%;background:var(--cobalt,#4C5FEF)}
+.pf{text-align:center}.pf img,.pf .pd-ph{width:min(62vw,240px);height:min(62vw,240px);border-radius:22px;object-fit:cover;box-shadow:0 18px 40px -18px rgba(20,20,60,.6);background:linear-gradient(135deg,#4C5FEF,#7A62E0);display:block;margin:4px auto 14px}
+.pf h3{font-size:1.05rem;margin:0 0 2px}.pf .pf-s{font-size:.82rem;color:var(--ink-2)}
+.pf input[type=range]{width:100%;margin-top:14px;accent-color:var(--cobalt,#4C5FEF)}
+.pf .pf-tm{display:flex;justify-content:space-between;font-size:.75rem;color:var(--ink-2)}
+.pf .pf-c{display:flex;justify-content:center;align-items:center;gap:18px;margin:10px 0}
+.pf .pf-c button{appearance:none;border:0;background:var(--surface-2);color:inherit;width:54px;height:54px;border-radius:50%;font:800 .8rem var(--font-b);display:grid;place-items:center}
+.pf .pf-c .main{width:70px;height:70px;background:var(--ink);color:var(--surface)}
+.pd-row{display:flex;align-items:center;gap:8px}.pd-row .pd-th{width:46px;height:46px;border-radius:10px;object-fit:cover;flex:none;background:linear-gradient(135deg,#4C5FEF,#7A62E0)}
+</style>
+<style id="v34coach">
+/* v3.4 HLV nhóm cơ */
+.co{border-radius:22px;padding:16px;background:var(--surface);box-shadow:0 0 0 1px var(--line),0 14px 30px -24px rgba(30,30,80,.5)}
+.co-top{display:grid;grid-template-columns:118px 1fr;gap:14px;align-items:start}
+.co-map .bm{gap:4px}.co-map svg{max-height:150px}
+.co-k{font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);margin:0 0 2px}
+.co-txt p{margin:0 0 8px;font-size:.9rem;line-height:1.35}
+.co-d{display:flex;gap:4px;margin:2px 0 8px}.co-d span{flex:1;text-align:center;font-size:.7rem;font-weight:800;padding:5px 0;border-radius:8px;background:var(--surface-2);color:var(--ink-2)}
+.co-d span.co-on{background:var(--c-coral,#FF7E5F);color:#fff}.co-d span.co-td{box-shadow:0 0 0 2px var(--ink)}
+.co-sug{margin-top:12px;border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,rgba(255,126,95,.14),rgba(122,98,224,.12))}
+.co-sug h3{margin:0 0 4px;font-size:1rem}.co-sug p{margin:0;font-size:.88rem;line-height:1.4}
+.co-ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.co-legend{display:flex;flex-wrap:wrap;gap:8px;font-size:.7rem;color:var(--ink-2);margin-top:6px}.co-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:3px;vertical-align:-1px}
+.co-mini{display:flex;gap:12px;align-items:center;border-radius:18px;padding:12px 14px;background:linear-gradient(135deg,rgba(255,126,95,.16),rgba(122,98,224,.14));margin-top:12px}
+.co-mini .co-mm{width:58px;flex:none}.co-mini b{display:block;font-size:.95rem}.co-mini span{font-size:.82rem;color:var(--ink-2)}
+.bm-v path[data-m]{cursor:pointer}
+.mx-l{display:flex;flex-direction:column;gap:6px}.mx-r{appearance:none;border:0;background:var(--surface-2);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;text-align:left;color:inherit;font:inherit;width:100%}
+.mx-r b{display:block;font-size:.92rem}.mx-r span{font-size:.75rem;color:var(--ink-2)}.mx-r .mx-pr{margin-left:auto;font-size:.7rem;font-weight:800;padding:3px 8px;border-radius:99px;background:rgba(229,72,77,.14);color:#C2333A}.mx-r .mx-pr.s{background:rgba(255,154,92,.18);color:#B25A1F}
+</style>
+<style id="v34daily">
+/* v3.4 bài viết hôm nay */
+.dart{display:flex;gap:14px;align-items:stretch;border-radius:22px;overflow:hidden;background:var(--surface);box-shadow:0 0 0 1px var(--line),0 14px 30px -24px rgba(30,30,80,.5);margin-top:12px;width:100%;appearance:none;border:0;padding:0;text-align:left;color:inherit;font:inherit}
+.dart .dart-i{width:104px;flex:none;display:grid;place-items:center;position:relative}
+.dart .dart-i svg{width:96px;height:auto}
+.dart.sun .dart-i{background:linear-gradient(135deg,#FFB547,#FF8A3D)}.dart.pink .dart-i{background:linear-gradient(135deg,#FF7EB3,#E5533C)}.dart.sky .dart-i{background:linear-gradient(135deg,#3B82C4,#7FB7E8)}
+.dart.mint .dart-i{background:linear-gradient(135deg,#1F9E74,#5FD3A8)}.dart.lilac .dart-i{background:linear-gradient(135deg,#7A62E0,#B49CFF)}.dart.coral .dart-i{background:linear-gradient(135deg,#E5533C,#FF9A5C)}
+.dart .dart-t{padding:14px 14px 14px 0;flex:1;min-width:0}
+.dart .dart-k{font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);margin:0}
+.dart b{display:block;font-size:1.02rem;margin:3px 0 2px;line-height:1.3}.dart span{font-size:.84rem;color:var(--ink-2);line-height:1.35;display:block}
+.dart em{font-style:normal;font-size:.75rem;font-weight:800;color:var(--cobalt,#4C5FEF);margin-top:6px;display:inline-block}
+.art-try{margin-top:12px;border-radius:14px;padding:12px 14px;background:rgba(76,95,239,.09);font-weight:600}
+</style>
+<style>
+/* ===== Bản 3.5: sửa lỗi giao diện (giữ nguyên bố cục) ===== */
+/* thẻ đêm (Thư giãn trước khi ngủ, Giãn cơ trước ngủ…): chữ tối trên nền tím đậm, gần như không đọc được */
+[data-style="hs"] .pc.night,[data-style="hs"] .xt.night,[data-style="hs"] .pc.night em{color:#F3F1FF}
+/* lời Mây trong khung chat: nền trắng ở chế độ tối làm chữ biến mất */
+html body .bd-say{background:var(--surface-2);color:var(--ink)}
+/* biểu đồ Km mỗi tuần / Pace chạy dễ: 8 cột bị rớt dòng nên cột gần như mất */
+.bars7{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:132px;gap:4px}
+.bars7 i{flex:none}
+.bars7 b{font-size:.78rem;white-space:nowrap}
+/* danh sách Buổi chạy gần đây: nút Nhận xét bị bóp thành 2 dòng, số liệu chen vào tên buổi */
+.hist li:has(> .btn){grid-template-columns:44px minmax(0,1fr) auto;row-gap:2px;padding-right:12px}
+.hist li:has(> .btn) > .h-d{grid-row:1 / span 2}
+.hist li:has(> .btn) > .h-v{grid-column:2;grid-row:2;text-align:left}
+.hist li:has(> .btn) > .btn{grid-column:3;grid-row:1 / span 2;white-space:nowrap}
+.hist li:has(> .btn) .tag{margin-left:2px}
+/* ô Khám phá và ô Ghi hoạt động GPS: hình minh họa đè lên chữ */
+.xt .il{width:66px;height:66px;opacity:.6}
+.xt b,.xt span{max-width:66%}
+/* thẻ Sổ tập ở nhà: tiêu đề chữ sáng trên nền cam sáng */
+.lift-hero h2,.lift-hero p,.lift-hero .small{color:#2B2548}
+[data-style="hs"] .btn.gold{background:#C2410C;color:#fff}
+/* nhãn vàng “Năng lượng”, chip xanh lá ở khối chào */
+.hs-tag.t-sun{color:#1F2937}
+.hchips span.g{color:color-mix(in srgb,var(--pine) 65%,var(--ink))}
+/* nút viền trong thẻ Đêm yên giấc */
+.sleep-hero .btn.ghost{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.5)}
+/* màn hình chạy luôn nền tối: tên đoạn chạy bị tô chữ tối */
+#runner h2,#runner .rn-seg h2{color:inherit}
+.player h2{color:inherit}
+/* ===== 3.5: bản đồ thật cho tuyến chạy (kiểu OpenTracks) ===== */
+.osm{position:relative;overflow:hidden;border-radius:14px;background:#E5E3DF;margin-top:8px;touch-action:pan-y}
+.osm img{position:absolute;width:256px;height:256px;max-width:none;user-select:none;-webkit-user-drag:none}
+.osm svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.osm .osm-c{position:absolute;right:6px;bottom:4px;font-size:.62rem;background:rgba(255,255,255,.8);color:#333;padding:1px 5px;border-radius:4px}
+.osm .osm-k{position:absolute;left:8px;top:8px;display:flex;gap:6px}
+.osm .osm-k span{font-size:.7rem;font-weight:700;background:rgba(255,255,255,.88);color:#1F2937;border-radius:999px;padding:2px 8px}
+/* ===== 3.5: tiến bộ từng bài ===== */
+.xp-ch{display:flex;align-items:flex-end;gap:4px;height:84px;background:var(--surface);border-radius:12px;padding:10px 10px 6px}
+.xp-ch div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;min-width:0}
+.xp-ch i{display:block;width:72%;max-width:22px;border-radius:4px 4px 2px 2px;background:var(--cobalt-soft);min-height:3px}
+.xp-ch div:last-child i{background:var(--cobalt)}
+.xp-ch b{font-size:.66rem;color:var(--ink-2);font-weight:700}
+.xp-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.xp-tiles div{background:var(--surface);border-radius:12px;padding:10px}
+.xp-tiles b{display:block;font-size:1.15rem;font-weight:800;line-height:1.15}
+.xp-tiles span{font-size:.74rem;color:var(--ink-2)}
+/* ===== 3.5: kiểm tra trước khi chạy ===== */
+.rn-ok{font-size:.8rem;opacity:.85;margin-top:4px}
+.rn-ok.warn{color:#FFD166;opacity:1}
+.gps-ck{display:grid;gap:8px;margin:10px 0}
+.gps-ck li{list-style:none;display:flex;gap:10px;align-items:flex-start;background:var(--surface);border-radius:12px;padding:10px 12px;font-size:.9rem;line-height:1.45}
+.gps-ck li b{display:block}
+.gps-ck i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.8rem;background:var(--pine-soft);color:var(--pine)}
+.gps-ck i.no{background:var(--warn-soft);color:var(--warn)}
+</style>
+<style>
+/* ===== 3.6: nghe Radio Sách ngay trong app ===== */
+#rs36{position:fixed;inset:0;z-index:48;background:var(--paper);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);transition:transform .3s ease}
+#rs36[hidden]{display:none}
+#rs36.min{transform:translateY(105%);pointer-events:none}
+#rs36 .rs-top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--surface);border-bottom:1px solid var(--line)}
+#rs36 .rs-t{flex:1;min-width:0;line-height:1.25}
+#rs36 .rs-t b{display:block;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rs36 .rs-t span{font-size:.74rem;color:var(--ink-2)}
+#rs36 .rs-b{appearance:none;border:0;background:var(--surface-2);color:var(--ink);border-radius:999px;min-width:40px;height:40px;padding:0 12px;font:700 .82rem var(--font-b);display:grid;place-items:center;cursor:pointer;flex:none}
+#rs36 iframe{flex:1;width:100%;border:0;background:#111;display:block}
+body.rs36-open{overflow:hidden}
+.rs36-set{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.rs36-set .seg{max-width:260px;flex:1}
+.rs36-now{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:14px;padding:10px 12px;margin-top:10px}
+.rs36-now span{flex:1;min-width:0;font-size:.9rem}
+</style>
+<style>
+/* ===== 3.7: YouTube Music ===== */
+.ytm .ytm-c{background:var(--surface);border-radius:18px;padding:14px;border-top:4px solid #FF0033}
+.ytm .ytm-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ytm .ytm-h i{width:26px;height:26px;border-radius:50%;background:#FF0033;display:grid;place-items:center;flex:none}
+.ytm .ytm-h i svg{width:12px;height:12px;fill:#fff;margin-left:2px}
+.ytm .ytm-h b{font-size:1rem}
+.ytm .chips.ctx{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-bottom:10px}
+.ytm .chips.ctx::-webkit-scrollbar{display:none}
+.ytm .chips.ctx .chip{flex:none;white-space:nowrap}
+.ytm .ytm-q{display:flex;flex-wrap:wrap;gap:8px}
+.ytm .ytm-q a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);background:var(--surface-2);border-radius:999px;padding:7px 12px;font-size:.86rem;font-weight:600}
+.ytm .ytm-q a::before{content:"";width:0;height:0;border-left:7px solid #FF0033;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+.ytm .ytm-mine{display:grid;gap:8px;margin-bottom:10px}
+.ytm .ytm-mine div{display:flex;align-items:center;gap:8px}
+.ytm .ytm-mine a{flex:1;min-width:0;display:block;text-decoration:none;color:#fff;background:linear-gradient(135deg,#FF0033,#B5179E);border-radius:14px;padding:10px 12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ytm .ytm-s{display:flex;gap:8px;margin-top:10px}
+.ytm .ytm-s input{flex:1;min-width:0}
+.ytm .ytm-acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ytm .warn{border-left:4px solid var(--warn);background:var(--warn-soft);border-radius:4px 10px 10px 4px;padding:8px 10px;font-size:.86rem;margin-top:10px}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1438,7 +1626,7 @@ img.oef{display:block;width:100%;height:100%;object-fit:contain;background:#F3F4
 <script>
 'use strict';
 /* ================= Nhịp 21 v2 — core ================= */
-const APP_VER = '3.3';
+const APP_VER = '3.7';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3567,7 +3755,7 @@ const FACT = {rain:.55, storm:.6, ocean:.75, stream:.5, night:.5, birds:.45, fir
 function sndName(k){ if(k && k.startsWith('own:')){ const f = OWN.list.find(x => 'own:' + x.id === k); return f ? f.name : 'Nhạc của bạn'; } return (SND[k] || SND.off).n; }
 
 let AC = null;
-function ensureAudio(){ try{ if(!AC){ const C = window.AudioContext || window.webkitAudioContext; if(C) AC = new C(); } if(AC && AC.state === 'suspended') AC.resume(); }catch(e){} bgEl(); }
+function ensureAudio(){ try{ if(!AC){ const C = window.AudioContext || window.webkitAudioContext; if(C) AC = new C(); } if(AC && AC.state === 'suspended') AC.resume(); }catch(e){} if(!(typeof runMixOn === 'function' && runMixOn())) bgEl(); }
 /* iPhone: âm thanh web bị tắt khi gạt nút im lặng. Một thẻ audio phát im lặng (được "mở khóa" trong lần chạm của bạn)
    chuyển máy sang chế độ phát nhạc, nên âm thanh thiền/ngủ vẫn nghe được; cũng là trình phát dùng cho chế độ khóa máy. */
 let BGEL = null;
@@ -3588,6 +3776,7 @@ function bgSilent(on){
 }
 function beep(f, d){
   if(!S.profile || !S.profile.sound || !AC) return;
+  if(typeof runMixMode === 'function' && RN.on && !RN.done && runMixMode() === 'mute') return;
   try{ const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime; o.type = 'sine'; o.frequency.value = f;
     g.gain.setValueAtTime(0.0001, n); g.gain.exponentialRampToValueAtTime(0.28, n + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, n + d);
     o.connect(g); g.connect(AC.destination); o.start(n); o.stop(n + d + 0.03); }catch(e){}
@@ -6588,7 +6777,7 @@ function bgPaint(){
   const el = $('#calm'); if(!el || !BGS.on) return;
   const left = Math.max(0, BGS.endAt - Date.now()), st = BGS.stage;
   el.innerHTML = '<div class="cm-top"><span>' + esc(BGS.title) + '</span><span>' + (left ? Math.ceil(left / 60000) + ' phút' : '') + '</span><button class="pl-x" data-act="bg-stop" aria-label="Tắt">' + ICON.x + '</button></div>' +
-    '<div class="cm-main"><div class="med-orb"></div><p class="cm-kind">Âm thanh ngủ</p><h2 class="cm-title">' + esc(BGS.title) + '</h2>' +
+    '<div class="cm-main"><div class="med-orb"></div><p class="cm-kind">' + (BGS.kindLabel || 'Âm thanh ngủ') + '</p><h2 class="cm-title">' + esc(BGS.title) + '</h2>' +
     (st === 'bake' ? '<p class="cm-note">Lần đầu với tổ hợp này: đang chuẩn bị bản phát khi khóa máy, còn khoảng ' + Math.max(0, Math.ceil((BGS.bakeEnd - Date.now()) / 1000)) + ' giây. Màn hình tạm giữ sáng (đã tối đi). Xong sẽ báo, khi đó khóa máy thoải mái.</p>'
       : st === 'live' ? '<p class="cm-note">Máy này chưa hỗ trợ phát nền, nên cần để màn hình mở. Cách tiết kiệm hơn: dùng <b>Âm thanh nền</b> có sẵn của iPhone (Cài đặt › Trợ năng › Âm thanh/Hình ảnh › Âm thanh nền).</p>'
       : '<p class="cm-note"><b>Khóa máy được rồi</b>, âm thanh vẫn phát. Tắt từ màn hình khóa hoặc mở app. Muốn chắc chắn tự tắt sau ' + BGS.min + ' phút: Đồng hồ › Hẹn giờ › Khi kết thúc › <b>Dừng phát</b>.</p>') +
@@ -8783,6 +8972,7 @@ try{ const mo = new MutationObserver(() => bdLayout()); ['sheet','player','runne
   voiceLoad();
   route();
   setTimeout(calmCkAsk, 1500);
+  setTimeout(() => { try{ rnCkAsk(); }catch(e){} }, 900);
   loadOwn().then(() => { if(S.profile && (UI.view === 'tam-tri' || UI.view === 'giac-ngu')) renderAll(); });
   clipsCleanup();
   if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -9426,7 +9616,7 @@ function bodyMapSvg(fill, opt){
     let g = '';
     Object.keys(V.p).forEach(part => {
       const col = BODY_INERT.includes(part) ? (part === 'hair' ? 'var(--bm-hair)' : 'var(--bm-base)') : (fill(part) || 'var(--bm-off)');
-      V.p[part].forEach(d => { g += '<path d="' + d + '" fill="' + col + '"/>'; });
+      V.p[part].forEach(d => { g += '<path d="' + d + '" fill="' + col + '"' + (BODY_INERT.includes(part) ? '' : ' data-m="' + part + '"') + '/>'; });
     });
     return '<svg viewBox="' + vb.join(' ') + '" class="bm-v" role="img" aria-label="' + (view === 'front' ? 'Phía trước' : 'Phía sau') + '">' + g + '</svg>';
   };
@@ -9756,6 +9946,129 @@ function muscleMapCardHtml(){
     (UI.mmMode === 'old' && miss.length ? '<p class="small" style="margin-top:6px">Nhóm cơ lớn chưa tập: <b>' + miss.map(k => MUSN[k]).join(', ') + '</b>.</p>' : '') + '</div></section>';
 }
 
+
+/* ================= v3.4: HLV nhóm cơ ================= */
+const CO_BIG = ['quadriceps', 'gluteal', 'hamstring', 'chest', 'upper-back'];
+const CO_F = ['than-tren', 'mong-dui', 'chan-chay', 'bung', 'xa-don', 'lung-tu-the', 'san-chac'];
+function coNeed(m){ return CO_BIG.includes(m) ? 48 : ['abs', 'obliques', 'calves', 'forearm', 'tibialis'].includes(m) ? 24 : 36; }
+/* buổi tập 8 tuần qua: giờ bắt đầu, thứ trong tuần */
+function coSessions(days){
+  const from = Date.now() - days * DAY, out = [];
+  S.logs.forEach(l => { if(!l.t || l.t < from || !['workout', 'run', 'other'].includes(l.kind) || l.focus === 'mini') return; out.push({d:l.d, start:l.t - (l.min || 0) * 60000, kind:l.kind}); });
+  LF().ses.forEach(x => { const t = x.t || x.end; if(t && t >= from) out.push({d:x.d || todayStr(), start:x.t || (x.end - 3600000), kind:'lift'}); });
+  return out;
+}
+function coHabits(){
+  const L = coSessions(56), byW = Array.from({length:7}, () => new Set()), hrs = [];
+  L.forEach(x => { if(!x.d) return; byW[miOf(x.d)].add(x.d); const h = new Date(x.start); hrs.push(h.getHours() + h.getMinutes() / 60); });
+  const span = Math.max(1, Math.min(8, Math.ceil((Date.now() - Math.min(...L.map(x => x.start).concat(Date.now()))) / (7 * DAY))));
+  const freq = byW.map(s0 => s0.size / span), days = freq.map((f, i) => [f, i]).filter(x => x[0] >= 0.34).map(x => x[1]);
+  hrs.sort((a, b) => a - b); const hour = hrs.length ? hrs[Math.floor(hrs.length / 2)] : null;
+  return {n:L.length, days, freq, hour, span};
+}
+function coHourTxt(h){ if(h == null) return ''; const hh = Math.floor(h), mm = Math.round((h - hh) * 60 / 15) * 15; return String(mm === 60 ? hh + 1 : hh).padStart(2, '0') + ':' + String(mm === 60 ? 0 : mm).padStart(2, '0'); }
+function coReady(shiftH){
+  const v7 = muscleLoad(7).out, L = muscleLoad(21).last, now = Date.now() + (shiftH || 0) * 3600000, R = {};
+  Object.keys(MUSN).forEach(m => { const h = L[m] ? (now - L[m]) / 3600000 : 999; let need = coNeed(m); if((v7[m] || 0) > 14) need *= 1.4; R[m] = {h, ready:Math.min(1, h / need), vol:v7[m] || 0}; });
+  return R;
+}
+function coFocusOk(f){ const eq = (S.profile && S.profile.eq) || {}; if(f === 'xa-don' && !eq.bar) return false; return !!FOCUS[f]; }
+function coScore(f, R, like){ const ms = (FOCUS_MUS[f] || '').split(',').filter(Boolean); if(!ms.length) return -1; let sc = 0; ms.forEach(m => { const r = R[m] || {ready:1, h:999}; sc += r.ready + (r.h > 24 * 6 ? 0.1 : 0); }); return sc / ms.length + (like && FOCUS[like] && FOCUS[f].cat === FOCUS[like].cat ? 0.15 : 0); }
+function coBest(R, avoid){ return CO_F.filter(f => coFocusOk(f) && f !== avoid).map(f => [f, coScore(f, R, avoid)]).sort((a, b) => b[1] - a[1])[0] || ['than-tren', 1]; }
+function coTired(f, R){ return (FOCUS_MUS[f] || '').split(',').filter(Boolean).filter(m => R[m] && R[m].ready < 0.6); }
+function coExNames(f, min){ try{ const w = buildWorkout(f, min || 20, 'ok', {}), ids = []; w.items.forEach(it => { if(it.type === 'work' && it.id && EX[it.id] && !ids.includes(it.id) && it.stage !== 'warm' && it.stage !== 'cool') ids.push(it.id); }); return ids.slice(0, 6); }catch(e){ return []; } }
+function coToday(){
+  const t = todayStr(), sc = weekSchedule(mondayOf(t)), day = sc.days[miOf(t)];
+  const wk = day.items.find(it => it.kind === 'workout' && !it.rec && !it.addon && it.key && !isDone(it) && it.focus && FOCUS[it.focus]);
+  const done = S.logs.some(l => l.d === t && l.kind === 'workout' && l.focus !== 'mini' && l.focus !== 'phuc-hoi') || LF().ses.some(x => x.d === t);
+  return {t, wk, done};
+}
+function coTarget(it){
+  const t = todayStr(), H = coHabits(); let best = null;
+  for(let i = 1; i <= 7; i++){ const d = addDays(t, i); if(!dayFree(d, it)) continue; const sc = (H.days.includes(miOf(d)) ? 2 : 0) - i * 0.3; if(!best || sc > best[1]) best = [d, sc]; }
+  return best ? best[0] : null;
+}
+function coPlan(){
+  const H = coHabits(), R = coReady(0), C = coToday(), h = new Date().getHours() + new Date().getMinutes() / 60;
+  const late = H.hour != null ? h > H.hour + 2.5 : h >= 22;
+  let s0 = {kind:'rest'};
+  if(C.done){ const [f] = coBest(coReady(24)); s0 = {kind:'done', f}; }
+  else if(C.wk){ const cur = C.wk.focus, tired = coTired(cur, R), [bf, bs] = coBest(R, cur), cs = coScore(cur, R);
+    s0 = {kind:'plan', it:C.wk, f:cur, tired, alt:(tired.length >= 2 && bs - cs >= 0.2) ? bf : null, late}; }
+  else if(Object.values(CR()).some(c => c.from === C.t && c.to !== C.t) || Object.values(FX().miss || {}).some(m => m.d === C.t && m.why)){ const [f] = coBest(coReady(24)); s0 = {kind:'moved', f}; }
+  else if(H.days.includes(miOf(C.t))){ const [f] = coBest(R); s0 = {kind:'usual', f, min:late ? 10 : 20, late}; }
+  else { const [f] = coBest(R); s0 = {kind:'rest', f}; }
+  return {H, R, C, s:s0};
+}
+function coMapFill(R){ return part => { if(!MUSN[part]) return null; const r = R[part]; if(!r || r.h >= 999) return '#5FD3A8'; return r.ready < 0.5 ? '#E5484D' : r.ready < 0.8 ? '#FF9A5C' : r.ready < 1 ? '#FFD25E' : '#5FD3A8'; }; }
+function coCardHtml(){
+  if(!S.profile) return '';
+  const P = coPlan(), {H, R, s:G} = P, td = miOf(todayStr());
+  const ready = CO_BIG.concat(['deltoids', 'abs', 'calves']).filter(m => R[m] && R[m].ready >= 1).map(m => MUSN[m]);
+  const tired = Object.keys(R).filter(m => MUSN[m] && R[m].ready < 0.6 && R[m].h < 999).sort((a, b) => R[a].h - R[b].h).slice(0, 4);
+  let sug = '', btn = '', exF = G.f, exMin = 20;
+  if(G.kind === 'done'){ sug = '<h3>Hôm nay bạn đã tập rồi</h3><p>Cho cơ nghỉ để lớn lên. Ngày mai nhóm hợp nhất: <b>' + esc(FOCUS[G.f].n) + '</b>.</p>'; }
+  else if(G.kind === 'plan'){
+    const it = G.it, tn = G.tired.map(m => MUSN[m] + ' (' + Math.round(R[m].h) + ' giờ trước)').join(', ');
+    if(G.alt){ sug = '<h3>Lịch hôm nay: ' + esc(it.title) + '</h3><p><b>' + esc(tn) + '</b> còn đang hồi phục. Nên đổi sang <b>' + esc(FOCUS[G.alt].n) + '</b>, nhóm cơ đã nghỉ đủ.</p>'; exF = G.alt; exMin = it.min;
+      btn = '<button class="btn primary" data-act="co-swap" data-key="' + it.key + '" data-f="' + G.alt + '">Đổi sang ' + esc(FOCUS[G.alt].n) + '</button><button class="btn ghost" data-act="slot-start" data-key="' + it.key + '">Vẫn tập như lịch</button>'; }
+    else { sug = '<h3>Lịch hôm nay: ' + esc(it.title) + '</h3><p>' + (G.tired.length ? 'Hơi mỏi: ' + esc(tn) + ', nhưng vẫn tập được, giảm nhẹ hiệp cuối.' : 'Các nhóm cơ của buổi này đã nghỉ đủ, tập hết sức được.') + (H.hour != null ? ' Giờ quen của bạn: khoảng <b>' + coHourTxt(H.hour) + '</b>.' : '') + (G.late ? ' Muộn rồi: làm bản ngắn cũng tính.' : '') + '</p>'; exF = it.focus; exMin = it.min;
+      btn = '<button class="btn primary" data-act="slot-start" data-key="' + it.key + '">' + ICON.playS + ' Bắt đầu</button>' + (G.late ? '<button class="btn ghost" data-act="start-focus" data-f="' + it.focus + '" data-m="10">Bản 10 phút</button>' : ''); }
+    btn += '<button class="btn ghost" data-act="co-skip" data-key="' + it.key + '">Hôm nay không tập được</button>';
+  }
+  else if(G.kind === 'moved'){ sug = '<h3>Đã xếp lại lịch hôm nay</h3><p>Buổi hôm nay đã dời hoặc bỏ. Nghỉ cho khỏe, hoặc đi bộ nhẹ 10 phút nếu thích.</p>'; exF = null; }
+  else if(G.kind === 'usual'){ sug = '<h3>Hôm nay bạn thường tập' + (H.hour != null ? ', khoảng ' + coHourTxt(H.hour) : '') + '</h3><p>Lịch không có buổi sức mạnh, nhưng <b>' + esc(FOCUS[G.f].n) + '</b> đã hồi phục tốt. Một buổi ' + G.min + ' phút là vừa.</p>'; exMin = G.min;
+    btn = '<button class="btn primary" data-act="start-focus" data-f="' + G.f + '" data-m="' + G.min + '">' + ICON.playS + ' Tập ' + G.min + ' phút</button>'; }
+  else { sug = '<h3>Hôm nay nghỉ theo lịch</h3><p>Muốn vận động nhẹ thì <b>' + esc(FOCUS[G.f].n) + '</b> 15 phút là hợp nhất lúc này.</p>'; exMin = 15;
+    btn = '<button class="btn ghost" data-act="start-focus" data-f="' + G.f + '" data-m="15">Tập nhẹ 15 phút</button>'; }
+  const ex = exF ? coExNames(exF, exMin) : [];
+  const mv = coMovable(H);
+  return '<section class="sec coach34"><div class="sec-h"><h2>HLV nhóm cơ</h2><span class="aside">theo lịch, giờ tập và độ hồi phục</span></div><div class="co"><div class="co-top"><div class="co-map">' + bodyMapSvg(coMapFill(R), {small:true, labels:false}) + '</div><div class="co-txt">' +
+    '<p class="co-k">Ngày bạn hay tập</p><div class="co-d">' + ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d, i) => '<span class="' + (H.days.includes(i) ? 'co-on' : '') + (i === td ? ' co-td' : '') + '">' + d + '</span>').join('') + '</div>' +
+    (H.n >= 4 ? '<p>' + (H.hour != null ? 'Thường bắt đầu khoảng <b>' + coHourTxt(H.hour) + '</b>. ' : '') + H.n + ' buổi trong ' + H.span + ' tuần.</p>' : '<p class="small muted">Chưa đủ buổi để học thói quen. App tự học sau khoảng 4 buổi.</p>') +
+    (ready.length ? '<p class="co-k">Đã hồi phục</p><p>' + esc(ready.slice(0, 5).join(', ')) + '</p>' : '') +
+    (tired.length ? '<p class="co-k">Đang hồi phục</p><p>' + tired.map(m => esc(MUSN[m]) + ' <span class="muted small">' + Math.round(R[m].h) + 'h</span>').join(', ') + '</p>' : '') + '</div></div>' +
+    '<div class="co-legend"><span><i style="background:#E5484D"></i>vừa tập</span><span><i style="background:#FF9A5C"></i>đang hồi</span><span><i style="background:#FFD25E"></i>gần xong</span><span><i style="background:#5FD3A8"></i>sẵn sàng</span><span>· chạm một nhóm cơ để xem bài</span></div>' +
+    '<div class="co-sug">' + sug + (ex.length ? '<div class="co-ex">' + ex.map(id => '<button class="chip mini" data-act="ex-open" data-id="' + id + '">' + esc(EX[id].n) + '</button>').join('') + '</div>' : '') + (btn ? '<div class="btn-row" style="margin-top:10px">' + btn + '</div>' : '') + '</div>' +
+    (mv.length ? '<p class="small" style="margin-top:10px">' + mv.length + ' buổi sức mạnh tuần này đang rơi vào ngày bạn ít khi tập. <button class="linkish small" data-act="co-arrange">Dời sang ngày bạn hay tập</button></p>' : '') + '</div></section>';
+}
+/* buổi sức mạnh còn lại trong tuần nằm ngoài ngày quen: gợi ý dời */
+function coMovable(H){
+  if(!H.days.length || H.n < 4) return [];
+  const t = todayStr(), sc = weekSchedule(mondayOf(t)), out = [];
+  sc.days.forEach(dd => { if(dd.d < t) return; dd.items.forEach(it => { if(it.kind === 'workout' && !it.rec && !it.addon && it.key && !isDone(it) && !H.days.includes(miOf(dd.d)) && !(CR()[it.key])) out.push({it, d:dd.d}); }); });
+  return out;
+}
+function coMiniHtml(){
+  try{ const P = coPlan(), G = P.s; if(!(G.kind === 'plan' && G.alt) && G.kind !== 'usual') return '';
+    const t = G.kind === 'plan' ? 'Nên đổi buổi hôm nay sang ' + FOCUS[G.alt].n : 'Hôm nay bạn hay tập' + (P.H.hour != null ? ' lúc ' + coHourTxt(P.H.hour) : ''), d = G.kind === 'plan' ? coTired(G.f, P.R).map(m => MUSN[m]).join(', ') + ' còn mỏi' : FOCUS[G.f].n + ' ' + G.min + ' phút, nhóm cơ đã hồi phục';
+    return '<button class="co-mini" data-act="go" data-v="van-dong" data-s="lich"><span class="co-mm">' + bodyMapSvg(coMapFill(P.R), {small:true, labels:false}) + '</span><span><b>' + esc(t) + '</b><span>' + esc(d) + ' · HLV nhóm cơ ›</span></span></button>'; }catch(e){ return ''; }
+}
+function coSkipSheet(key){
+  const it = findItem(key); if(!it) return; const d = coTarget(it), H = coHabits();
+  openSheet('Hôm nay không tập được', '<p>Không sao. Chọn một cách, app tự xếp lại lịch:</p><div class="btn-col sec">' +
+    (d ? '<button class="btn primary" data-act="co-move" data-key="' + key + '" data-d="' + d + '">Dời sang ' + MI_LONG[miOf(d)] + ', ' + viDate(d) + (H.days.includes(miOf(d)) ? ' (ngày bạn hay tập)' : '') + '</button>' : '') +
+    '<button class="btn" data-act="start-focus" data-f="' + it.focus + '" data-m="10">Tập bản ngắn 10 phút ngay</button><button class="btn ghost" data-act="co-drop" data-key="' + key + '">Bỏ buổi này, không bù</button></div>' +
+    '<p class="small muted" style="margin-top:10px">Ngày dời tới được chọn để không trùng buổi tập khác, không sát hôm trước buổi chạy dài, và ưu tiên ngày bạn hay tập.</p>');
+}
+/* chạm vào nhóm cơ trên bản đồ: các bài tập nhóm đó (kiểu openGym) */
+function musExHtml(m){
+  const eq = (S.profile && S.profile.eq) || {}, L = Object.keys(EX).filter(id => { const mm = MUS3[id]; return mm && mm.split('|')[0].split(',').includes(m); }), L2 = Object.keys(EX).filter(id => { const mm = MUS3[id]; return mm && !L.includes(id) && (mm.split('|')[1] || '').split(',').includes(m); });
+  const wu = id => ['warm', 'cool', 'stretch', 'mob'].includes(EX[id].g) ? 1 : 0; L.sort((a, b) => wu(a) - wu(b)); L2.sort((a, b) => wu(a) - wu(b));
+  const row = (id, pr) => '<button class="mx-r" data-act="ex-open" data-id="' + id + '"><span><b>' + esc(EX[id].n) + '</b><span>' + esc((exInfo(id).mus || '').slice(0, 60)) + '</span></span><span class="mx-pr' + (pr ? '' : ' s') + '">' + (pr ? 'chính' : 'phụ') + '</span></button>';
+  return '<p class="small muted">' + L.length + ' bài tác động chính, ' + L2.length + ' bài phụ. Chạm để xem hình 3D và cách tập.</p><div class="mx-l" style="margin-top:8px">' + L.map(id => row(id, 1)).join('') + L2.slice(0, 12).map(id => row(id, 0)).join('') + '</div>';
+}
+document.addEventListener('click', e => { const pth = e.target.closest && e.target.closest('.bm-v path[data-m]'); if(!pth || e.target.closest('#rnLock')) return; const m = pth.dataset.m; if(!MUSN[m]) return; e.preventDefault(); e.stopPropagation(); openSheet('Bài tập ' + MUSN[m].toLowerCase(), musExHtml(m)); }, true);
+Object.assign(ACT, {
+  'co-swap': b => { S.slotSwap = S.slotSwap || {}; const it0 = findItem(b.dataset.key), o0 = S.slotSwap[b.dataset.key] || {}; S.slotSwap[b.dataset.key] = Object.assign({}, o0, {focus:b.dataset.f, d:todayStr(), from:o0.from || (it0 && it0.focus)}); persist(); renderAll(); toast('Đã đổi buổi hôm nay sang ' + FOCUS[b.dataset.f].n + '.'); },
+  'co-skip': b => coSkipSheet(b.dataset.key),
+  'co-move': b => { const it = findItem(b.dataset.key); if(!it) return; carryPut(it, b.dataset.d, todayStr()); persist(); closeSheet(); renderAll(); toast('Đã dời “' + it.title + '” sang ' + MI_LONG[miOf(b.dataset.d)] + '.'); },
+  'co-drop': b => { const f = FX(); f.miss = f.miss || {}; f.miss[b.dataset.key] = {why:'skip', d:todayStr()}; persist(); closeSheet(); renderAll(); toast('Đã bỏ buổi hôm nay. Không dồn bài bù.'); },
+  'co-arrange': () => { const H = coHabits(), mv = coMovable(H), out = [], used = new Set();
+    mv.forEach(({it}) => { for(let i = 0; i <= 6; i++){ const d = addDays(todayStr(), i); if(d > addDays(mondayOf(todayStr()), 6)) break; if(!H.days.includes(miOf(d)) || used.has(d) || !dayFree(d, it)) continue; carryPut(it, d, todayStr()); used.add(d); out.push(it.title + ' → ' + MI_LONG[miOf(d)]); break; } });
+    persist(); renderAll(); toast(out.length ? 'Đã dời: ' + out.join('; ') + '.' : 'Ngày bạn hay tập trong tuần này đã kín, giữ nguyên lịch.'); }
+});
+
 /* ---------- 10. Trang Sổ tạ ---------- */
 function liftSegHtml(){
   const L = LF(), r = rtActive(), cur = L.cur;
@@ -10006,6 +10319,196 @@ ACT['rn-save'] = b => {
   GX.pending = {extra, pts, marks:X.marks || []};
   _rnSave0(b);
 };
+
+/* ================= v3.4: chạy GPS để điện thoại trong túi ================= */
+/* Nhạc app khác: iPhone dừng nhạc của app khác khi trang web phát bằng thẻ audio. Khi chạy, app phát báo giọng bằng Web Audio
+   và đặt phiên âm thanh "transient" (hạ nhỏ nhạc khác khi báo) hoặc "ambient" (phát chung), nên nhạc của bạn không bị tắt. */
+function runMixMode(){ const g = V3().gps; return g.mix || 'duck'; }
+function runMixOn(){ return !!(RN.on && !RN.done && runMixMode() !== 'stop'); }
+function runAudioSession(on){
+  try{ if(!navigator.audioSession) return; navigator.audioSession.type = on ? (runMixMode() === 'duck' ? 'transient' : 'ambient') : 'auto'; }catch(e){}
+  if(on){ try{ const b = typeof BGEL !== 'undefined' && BGEL; if(b && b.pause && !(typeof BGS !== 'undefined' && BGS.on)){ b._keep = false; b.pause(); } }catch(e){} }
+}
+const VWA = {src:null, buf:new Map()};
+function vwaPlay(h, onEnd){
+  ensureAudio(); if(!AC){ onEnd(false); return; }
+  const get = VWA.buf.has(h) ? Promise.resolve(VWA.buf.get(h)) :
+    ((VOICE.gen.has(h) && !VOICE.rec.has(h)) ? vgUrl(h) : Promise.resolve('voice/' + h + '.mp3')).then(u => fetch(u)).then(r => { if(!r.ok) throw new Error('voice'); return r.arrayBuffer(); })
+      .then(b => new Promise((res, rej) => { const pr = AC.decodeAudioData(b, res, rej); if(pr && pr.then) pr.then(res, rej); }))
+      .then(ab => { VWA.buf.set(h, ab); if(VWA.buf.size > 40) VWA.buf.delete(VWA.buf.keys().next().value); return ab; });
+  get.then(ab => { try{ const s0 = AC.createBufferSource(), g = AC.createGain(); g.gain.value = 1; s0.buffer = ab; s0.connect(g); g.connect(AC.destination); s0.onended = () => { if(VWA.src === s0) VWA.src = null; onEnd(true); }; VWA.src = s0; s0.start(); }catch(e){ onEnd(false); } }, () => onEnd(false));
+}
+const _vPlay34 = vPlay;
+vPlay = function(h, onLen){
+  if(!runMixOn()) return _vPlay34(h, onLen);
+  const id = VOICE.cur && VOICE.cur.id;
+  vwaPlay(h, ok => {
+    if(!VOICE.cur || VOICE.cur.id !== id) return;
+    if(!ok){ const t = VOICE.cur; VOICE.cur = null; speakQueue(t.text, t.rate); return; }
+    if(VOICE.cur.q && VOICE.cur.q.length) vPlay(VOICE.cur.q.shift(), null); else { VOICE.cur = null; try{ Mix.duck(false); }catch(e){} }
+  });
+};
+const _voiceUnlock34 = voiceUnlock;
+voiceUnlock = function(){ if(runMixOn()) return; return _voiceUnlock34(); };
+const _voiceStop34 = voiceStop;
+voiceStop = function(){ try{ if(VWA.src){ VWA.src.onended = null; VWA.src.stop(); VWA.src = null; } }catch(e){} return _voiceStop34(); };
+const _say34 = say;
+say = function(t){ if(RN.on && !RN.done && runMixMode() === 'mute') return true; return _say34(t); };
+
+/* Màn hình đen chống chạm: màn hình vẫn bật nên GPS vẫn ghi, nhưng toàn màu đen (iPhone màn OLED gần như không tốn pin)
+   và bỏ qua mọi lần chạm trong túi. Mở bằng cách giữ vòng tròn 1,5 giây. */
+const LK = {on:false, t:null, iv:null, auto:null, hold:null};
+function lockEl(){
+  let el = $('#rnLock'); if(el) return el;
+  el = document.createElement('div'); el.id = 'rnLock'; el.hidden = true;
+  el.innerHTML = '<div class="lk-i" id="lkI"></div><div class="lk-h" id="lkH"><svg viewBox="0 0 86 86"><circle cx="43" cy="43" r="40" fill="none" stroke="#1d1d1d" stroke-width="4"/><circle id="lkR" cx="43" cy="43" r="40" fill="none" stroke="#5a5a5a" stroke-width="4" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3"/></svg><span>Giữ để mở</span></div><div class="lk-tip">Màn hình đen, GPS vẫn ghi · chạm trong túi không có tác dụng</div>';
+  document.body.appendChild(el);
+  const stop = e => { e.preventDefault(); e.stopPropagation(); };
+  ['click', 'dblclick', 'contextmenu', 'touchmove', 'wheel', 'gesturestart'].forEach(ev => el.addEventListener(ev, stop, {passive:false}));
+  const h = el.querySelector('#lkH'), ring = el.querySelector('#lkR');
+  const reset = () => { if(LK.hold){ cancelAnimationFrame(LK.hold.raf); LK.hold = null; } ring.style.strokeDashoffset = '251.3'; };
+  h.addEventListener('pointerdown', e => { stop(e); reset(); const t0 = performance.now();
+    const step = () => { const k = Math.min(1, (performance.now() - t0) / 1500); ring.style.strokeDashoffset = String(251.3 * (1 - k)); if(k >= 1){ reset(); rnUnlock(); return; } LK.hold.raf = requestAnimationFrame(step); };
+    LK.hold = {raf:requestAnimationFrame(step)}; }, {passive:false});
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => h.addEventListener(ev, e => { stop(e); reset(); }, {passive:false}));
+  el.addEventListener('pointerdown', stop, {passive:false}); el.addEventListener('touchstart', e => { if(!h.contains(e.target)) e.preventDefault(); }, {passive:false});
+  return el;
+}
+function lockPaint(){
+  const i = $('#lkI'); if(!i) return;
+  const d = new Date(), hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  i.innerHTML = '<b>' + (RN.dist / 1000).toFixed(2).replace('.', ',') + ' km</b>' + fmtDur(RN.act / 1000) + ' · ' + hh + (RN.paused ? ' · tạm dừng' : '') + (RN.gps === 'weak' ? ' · GPS yếu' : '');
+  /* chữ dời chỗ chậm để màn hình không bị in hình */
+  if(!LK.y || Date.now() - LK.yT > 30000){ LK.y = 18 + Math.floor(Math.random() * 40); LK.yT = Date.now(); i.style.top = LK.y + '%'; }
+}
+function rnLock(){
+  if(!RN.on || RN.done) return;
+  const el = lockEl(); LK.on = true; el.hidden = false; lockPaint();
+  clearInterval(LK.iv); LK.iv = setInterval(lockPaint, 5000); clearTimeout(LK.auto);
+  wake(true);
+}
+function rnUnlock(){
+  LK.on = false; const el = $('#rnLock'); if(el) el.hidden = true; clearInterval(LK.iv);
+  lockArm(20000);
+}
+function lockArm(ms){ clearTimeout(LK.auto); if(V3().gps.autoLock === false) return; LK.auto = setTimeout(() => { if(RN.on && !RN.done && !LK.on) rnLock(); }, ms); }
+document.addEventListener('pointerdown', e => { if(RN.on && !RN.done && !LK.on && e.target.closest && e.target.closest('#runner')) lockArm(20000); }, true);
+
+/* mất GPS khi màn hình bị khóa: iPhone dừng trang web, nên app không nhận vị trí. Khi có tín hiệu lại, quãng mất được nối thẳng
+   (thời gian vẫn tính), và app ghi lại để bạn biết. */
+const _onPos34 = onPos;
+onPos = function(p){
+  let gap = null;
+  try{ if(RN.on && !RN.done && p && p.coords){
+    const now = p.timestamp || Date.now(), c = p.coords;
+    if(c.accuracy <= 40){ RN.raw = (RN.raw || []).filter(x => now - x[0] <= 20000); RN.raw.push([now, c.latitude, c.longitude]); }
+    if(RN.lastPt && !RN.paused && c.accuracy <= 40 && now - RN.lastPt[2] > 20000) gap = {a:RN.lastPt[2], b:now, d0:RN.dist};
+  } }catch(e){}
+  _onPos34(p);
+  if(gap && RN.dist > gap.d0){ (RN.gaps = RN.gaps || []).push({a:gap.a, b:gap.b, m:Math.round(RN.dist - gap.d0)}); }
+};
+/* qua nhiều km cùng lúc (sau quãng mất GPS): chia đều thời gian cho các km, chỉ báo km cuối */
+const _runTick34 = runTick;
+runTick = function(){
+  try{ if(RN.on && RN.dist >= RN.kmNext + 1000){ const cov = RN.dist - (RN.kmNext - 1000), msm = (RN.act - RN.kmT) / Math.max(1, cov);
+    while(RN.dist >= RN.kmNext + 1000){ RN.splits.push(Math.round(msm)); RN.kmT += msm * 1000; RN.kmNext += 1000; } } }catch(e){}
+  return _runTick34();
+};
+let HID34 = 0;
+document.addEventListener('visibilitychange', () => {
+  if(!RN.on || RN.done) return;
+  if(document.hidden){ HID34 = Date.now(); rnCk(); return; }
+  wake(true);
+  const off = HID34 ? Date.now() - HID34 : 0; HID34 = 0;
+  if(off > 15000) toast('Màn hình vừa tắt ' + fmtDur(off / 1000) + ', iPhone dừng GPS trong lúc đó. Quãng bị mất được nối thẳng khi có tín hiệu lại. Lần sau dùng nút Khóa chạm thay vì khóa máy.');
+});
+
+/* tự tạm dừng khi đứng yên (đèn đỏ, chờ sang đường) — kiểu OpenTracks */
+function rnMoved(ms){ const R = (RN.raw || []), now = Date.now(), L = R.filter(x => now - x[0] <= ms); if(L.length < 2) return null; let mx = 0; L.forEach(x => { mx = Math.max(mx, hav([L[0][1], L[0][2]], [x[1], x[2]])); }); return mx; }
+function rnAutoPause(){
+  const G = V3().gps; if(!G.autoPause || RN.mode !== 'gps' || RN.done || RN.gps !== 'ok') return;
+  if(!RN.paused){ const m = rnMoved(12000); if(m != null && m < 6 && RN.act > 30000){ RN.paused = true; RN.autoP = true; beep(440, .18); setTimeout(() => beep(330, .22), 220); rnPauseBtn(); } }
+  else if(RN.autoP){ const m = rnMoved(5000); if(m != null && m > 9){ RN.paused = false; RN.autoP = false; const r = RN.raw[RN.raw.length - 1]; if(r) RN.lastPt = [r[1], r[2], r[0]]; beep(660, .12); setTimeout(() => beep(880, .14), 160); rnPauseBtn(); } }
+}
+function rnPauseBtn(){ const b = $('#rnPause'); if(b){ b.innerHTML = RN.paused ? ICON.play : ICON.pause; b.setAttribute('aria-label', RN.paused ? 'Tiếp tục' : 'Tạm dừng'); } paintRunner(); }
+const _rnPause34 = rnPause;
+rnPause = function(){ RN.autoP = false; return _rnPause34(); };
+
+/* khôi phục buổi chạy: lưu mốc mỗi 15 giây; app bị đóng giữa chừng (vuốt về màn hình chính trong túi, hết pin…) thì lần sau mở app hỏi ghi tiếp */
+const RCK = 'nhip21-run-ck';
+function rnCk(){
+  if(!RN.on || RN.done) return;
+  try{ localStorage.setItem(RCK, JSON.stringify({v:1, t:Date.now(), run:RN.run, kind:RN.kind, mode:RN.mode, list:RN.list, i:RN.i, t0:RN.t0, act:RN.act, dist:RN.dist, pts:RN.pts.length > 3000 ? RN.pts.filter((_, k) => k % 2 === 0) : RN.pts,
+    splits:RN.splits, kmNext:RN.kmNext, kmT:RN.kmT, segT:RN.segT, segD:RN.segD, x3:RN.x3, gaps:RN.gaps || [], paused:RN.paused})); }catch(e){}
+}
+function rnCkClear(){ try{ localStorage.removeItem(RCK); }catch(e){} }
+const _gpsAnnTick34 = gpsAnnTick;
+gpsAnnTick = function(){
+  _gpsAnnTick34();
+  try{ rnAutoPause(); if(RN.on && !RN.done){ if(Date.now() - (RN.ckT || 0) > 15000){ RN.ckT = Date.now(); rnCk(); } if(LK.on) lockPaint(); } }catch(e){}
+};
+const _runnerStart34 = runnerStart;
+runnerStart = function(run, mode, kind){
+  RN.gaps = []; RN.raw = []; RN.autoP = false; RN.on = true; RN.done = false;
+  runAudioSession(true);
+  _runnerStart34(run, mode, kind);
+  RN.gaps = []; RN.raw = []; RN.ckT = 0;
+  try{
+    const c = $('#rnCtrl');
+    if(c && !$('#rnLockB')){ const r = document.createElement('div'); r.className = 'rn-row2'; r.innerHTML = '<button class="rn-lockb" id="rnLockB" data-act="rn-lock"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Khóa chạm</button>'; c.after(r); }
+  }catch(e){}
+  if(mode !== 'time') lockArm(10000);
+};
+const _paintRunner34 = paintRunner;
+paintRunner = function(){
+  _paintRunner34();
+  try{
+    if(!RN.on || RN.done) return;
+    const r = $('.rn-row2'), m = $('#rnMark'); if(r && m && m.parentNode !== r) r.appendChild(m);
+    const n = $('#rnNote'); if(n){ let t = RN.mode === 'gps' ? 'Bỏ túi được: bấm Khóa chạm, màn hình đen hẳn, GPS vẫn ghi. Đừng bấm nút nguồn.' : n.textContent; if(RN.autoP) t = 'Tự tạm dừng vì bạn đang đứng yên. Chạy tiếp là tự ghi lại.'; const g = (RN.gaps || []).length; if(g) t += (t ? ' · ' : '') + 'Mất GPS ' + g + ' lần (' + num(r1(sum(RN.gaps, x => x.m) / 1000)) + ' km nối thẳng)'; n.textContent = t; }
+  }catch(e){}
+};
+const _rnFinish34 = rnFinishView;
+rnFinishView = function(){
+  rnUnlock(); clearTimeout(LK.auto); rnCkClear();
+  _rnFinish34();
+  runAudioSession(false);
+  try{ const G = RN.gaps || []; if(G.length){ const el = $('#runner'), grid = el.querySelector('.rn-grid'), p = document.createElement('p'); p.className = 'rn-gapn';
+    p.textContent = 'GPS bị ngắt ' + G.length + ' lần (tổng ' + fmtDur(sum(G, x => (x.b - x.a) / 1000)) + ', thường do màn hình bị khóa). App nối thẳng ' + num(r1(sum(G, x => x.m) / 1000)) + ' km; đường cong thì quãng đường thật có thể dài hơn một chút, sửa ở ô dưới nếu cần.';
+    (grid || el).after(p); } }catch(e){}
+};
+const _rnClose34 = rnClose;
+rnClose = function(){ rnUnlock(); clearTimeout(LK.auto); rnCkClear(); runAudioSession(false); return _rnClose34(); };
+
+function rnResume(ck, finish){
+  const _s = say; say = () => true;
+  try{ runnerStart(ck.run, ck.mode, ck.kind); } finally { say = _s; }
+  const gap = Date.now() - ck.t, keep = gap < 30 * 60000;
+  Object.assign(RN, {list:ck.list || RN.list, i:ck.i || 0, t0:ck.t0 || RN.t0, act:(ck.act || 0) + (keep && !ck.paused && !finish ? gap : 0), dist:ck.dist || 0, pts:ck.pts || [], splits:ck.splits || [], kmNext:ck.kmNext || 1000, kmT:ck.kmT || 0, segT:ck.segT || 0, segD:ck.segD || 0, gaps:ck.gaps || [], last:Date.now(), paused:!!ck.paused});
+  if(ck.x3) RN.x3 = Object.assign(RN.x3 || {}, ck.x3, {lastT:null});
+  RN.lastPt = keep && RN.pts.length ? RN.pts[RN.pts.length - 1].slice(0, 3) : null;
+  if(gap > 20000 && !finish) RN.gaps.push({a:ck.t, b:Date.now(), m:0, app:1});
+  paintRunner();
+  if(finish) rnFinishView(); else toast('Ghi tiếp buổi ' + ({run:'chạy', walk:'đi bộ', bike:'đạp xe', hike:'leo núi'}[ck.kind] || 'tập') + ' từ ' + num(r1(RN.dist / 1000)) + ' km.');
+}
+function rnCkAsk(){
+  let ck = null; try{ ck = JSON.parse(localStorage.getItem(RCK) || 'null'); }catch(e){}
+  if(!ck || RN.on || !S.profile) return;
+  const age = Date.now() - ck.t; if(age > 6 * 3600000 || (ck.act || 0) < 60000){ rnCkClear(); return; }
+  const kn = {run:'chạy', walk:'đi bộ', bike:'đạp xe', hike:'leo núi'}[ck.kind] || 'tập', d = new Date(ck.t);
+  openSheet('Buổi ' + kn + ' chưa kết thúc', '<p>App bị đóng giữa buổi lúc <b>' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + '</b>: đã ghi <b>' + num(r1((ck.dist || 0) / 1000)) + ' km</b> trong ' + fmtDur((ck.act || 0) / 1000) + '.</p>' +
+    (age < 30 * 60000 ? '<p class="small muted">Nếu bạn vẫn đang chạy, chọn Ghi tiếp: thời gian bị gián đoạn vẫn được tính, quãng mất GPS được nối thẳng khi có tín hiệu.</p>' : '<p class="small muted">Đã khá lâu nên Ghi tiếp sẽ không tính khoảng thời gian app bị đóng.</p>') +
+    '<div class="btn-col sec"><button class="btn primary" data-act="rnck-go">Ghi tiếp</button><button class="btn" data-act="rnck-end">Kết thúc và lưu</button><button class="btn ghost" data-act="rnck-x">Bỏ buổi này</button></div>');
+}
+Object.assign(ACT, {
+  'rn-lock': () => rnLock(),
+  'rnck-go': () => { let ck = null; try{ ck = JSON.parse(localStorage.getItem(RCK)); }catch(e){} closeSheet(); if(ck) rnResume(ck, false); },
+  'rnck-end': () => { let ck = null; try{ ck = JSON.parse(localStorage.getItem(RCK)); }catch(e){} closeSheet(); if(ck) rnResume(ck, true); },
+  'rnck-x': () => { rnCkClear(); closeSheet(); toast('Đã bỏ buổi chưa kết thúc.'); },
+  'gx-mix': b => { V3().gps.mix = b.dataset.v; persist(); b.parentNode.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === b))); },
+  'gx-opt': b => { const G = V3().gps, k = b.dataset.k; G[k] = k === 'autoLock' ? G[k] === false : !G[k]; persist(); b.setAttribute('aria-pressed', String(k === 'autoLock' ? G[k] !== false : !!G[k])); }
+});
+
 const _addLog0 = addLog;
 addLog = function(e){
   const r = _addLog0(e);
@@ -10134,7 +10637,10 @@ function statsSegHtml(){
   a += '<section class="sec"><div class="sec-h"><h2>Ghi hoạt động GPS</h2><span class="aside">Kiểu OpenTracks</span></div><div class="gx">' + ['run','walk','bike','hike'].map(k => '<button class="xt" style="background:' + SPORTS[k][1] + '" data-act="gx-start" data-k="' + k + '">' + il(k === 'bike' ? 'wave' : k === 'hike' ? 'sun' : 'run') + '<b>' + SPORTS[k][0] + '</b><span>Bấm để bắt đầu</span></button>').join('') + '</div>' +
     '<div class="card" style="margin-top:10px"><p class="small" style="font-weight:800">Báo giọng khi đang tập</p><div class="chips" style="margin-top:6px">' + [['off','Tắt'],['05km','0,5 km'],['1km','1 km'],['2km','2 km'],['5km','5 km'],['5min','5 phút'],['10min','10 phút']].map(([k, l]) => '<button class="chip mini" data-act="gx-ann" data-v="' + k + '" aria-pressed="' + ((V3().gps.ann || '1km') === k) + '">' + l + '</button>').join('') + '</div>' +
     '<p class="small" style="font-weight:800;margin-top:10px">Nội dung báo</p><div class="chips" style="margin-top:6px">' + [['dist','Quãng đường'],['time','Thời gian'],['pace','Pace, tốc độ'],['up','Độ cao đã leo']].map(([k, l]) => '<button class="chip mini" data-act="gx-what" data-v="' + k + '" aria-pressed="' + (V3().gps.annWhat || ['dist','time','pace']).includes(k) + '">' + l + '</button>').join('') + '</div>' +
-    '<p class="small muted" style="margin-top:8px">Giữ app mở trong lúc tập: iPhone dừng GPS khi khóa máy. Nút “Đánh dấu” lưu một điểm trên đường đi. Đồng hồ có GPS thì xuất file GPX từ app đồng hồ rồi nhập vào đây.</p>' +
+    '<p class="small" style="font-weight:800;margin-top:12px">Nhạc của app khác (Spotify, Apple Music…)</p><div class="chips" style="margin-top:6px">' + [['duck','Hạ nhỏ khi báo'],['mix','Phát chung'],['mute','App im lặng'],['stop','Như cũ']].map(([k, l]) => '<button class="chip mini" data-act="gx-mix" data-v="' + k + '" aria-pressed="' + ((V3().gps.mix || 'duck') === k) + '">' + l + '</button>').join('') + '</div>' +
+    '<p class="small muted" style="margin-top:4px">Ba lựa chọn đầu không làm tắt nhạc bạn đang nghe. Riêng khi gạt nút im lặng, iPhone tắt luôn tiếng báo của app; muốn nghe báo thì gạt nút lên. “Như cũ”: app giành loa, nhạc app khác sẽ dừng.</p>' +
+    '<div class="chips" style="margin-top:10px"><button class="chip mini" data-act="gx-opt" data-k="autoLock" aria-pressed="' + (V3().gps.autoLock !== false) + '">Tự bật màn hình đen chống chạm sau 10 giây</button><button class="chip mini" data-act="gx-opt" data-k="autoPause" aria-pressed="' + (!!V3().gps.autoPause) + '">Tự tạm dừng khi đứng yên</button></div>' +
+    '<p class="small muted" style="margin-top:8px">iPhone không cho trang web dùng GPS khi màn hình đã khóa. Vì vậy khi chạy, đừng bấm nút nguồn: dùng <b>Khóa chạm</b>, màn hình chuyển đen hẳn, chạm trong túi không có tác dụng, GPS vẫn ghi; giữ vòng tròn 1,5 giây để mở. Lỡ bị khóa máy thì quãng mất được nối thẳng. App bị đóng giữa buổi thì lần sau mở app sẽ hỏi ghi tiếp. Nút “Đánh dấu” lưu một điểm trên đường đi. Đồng hồ có GPS thì xuất file GPX từ app đồng hồ rồi nhập vào đây.</p>' +
     '<label class="btn ghost small" style="margin-top:8px">Nhập file GPX<input type="file" id="gpxIn" accept=".gpx,application/gpx+xml,application/xml,text/xml" multiple hidden></label></div></section>';
   let b = '<section class="sec first"><div class="sec-h"><h2>Kỷ lục cá nhân</h2></div>' + recordsHtml() + '</section>';
   b += actListHtml() + shoesHtml();
@@ -10158,7 +10664,7 @@ function recordsHtml(){
 function actListHtml(){
   UI.alS = UI.alS || 'new'; UI.alN = UI.alN || 15;
   let L = stLogs(UI.stS || 'all').filter(l => l.kind !== 'snack');
-  const sorter = {new:(a, b) => (b.t || 0) - (a.t || 0), far:(a, b) => (b.km || 0) - (a.km || 0), long:(a, b) => (b.min || 0) - (a.min || 0), fast:(a, b) => ((a.sec && a.km ? a.sec / a.km : 1e9) - (b.sec && b.km ? b.sec / b.km : 1e9))}[UI.alS];
+  const sorter = {new:(a, b) => (b.d || '').localeCompare(a.d || '') || (b.t || 0) - (a.t || 0), far:(a, b) => (b.km || 0) - (a.km || 0), long:(a, b) => (b.min || 0) - (a.min || 0), fast:(a, b) => ((a.sec && a.km ? a.sec / a.km : 1e9) - (b.sec && b.km ? b.sec / b.km : 1e9))}[UI.alS];
   L = L.slice().sort(sorter); const tot = L.length; L = L.slice(0, UI.alN);
   return '<section class="sec"><div class="sec-h"><h2>Hoạt động</h2><span class="aside">' + tot + ' buổi</span></div><div class="chips" style="margin-bottom:8px">' + [['new','Mới nhất'],['far','Xa nhất'],['long','Lâu nhất'],['fast','Nhanh nhất']].map(([k, l]) => '<button class="chip mini" data-act="al-s" data-v="' + k + '" aria-pressed="' + (UI.alS === k) + '">' + l + '</button>').join('') + '</div>' +
     (L.length ? '<div class="list">' + L.map(l => { const s = sportOf(l); return '<button class="act-r" data-act="act-open" data-id="' + l.id + '"><i class="kd" style="background:' + (SPORTS[s] || SPORTS.other)[1] + '"></i><span><b>' + esc(l.title || (SPORTS[s] || SPORTS.other)[0]) + '</b><small>' + fullDate(l.d) + (l.gps3 ? ' · GPS' : '') + '</small></span><em>' + (l.km ? num(r1(l.km)) + ' km' : '') + (l.km && l.min ? ' · ' : '') + (l.min ? fmtHm(l.min) : '') + (l.sec && l.km && (s === 'run' || s === 'walk') ? '<br>' + fmtPace(l.sec / l.km) + ' /km' : '') + '</em></button>'; }).join('') + '</div>' + (tot > UI.alN ? '<button class="btn ghost small" style="margin-top:8px" data-act="al-more">Xem thêm</button>' : '') : '<p class="empty">Chưa có hoạt động.</p>') + '</section>';
@@ -10252,10 +10758,213 @@ function v3AudioHtml(){
     '<div class="card"><p class="small" style="font-weight:800">Tìm sách nói, podcast miễn phí</p><div class="row" style="gap:8px;margin-top:6px"><input class="gl-q" id="auQ" placeholder="Tên sách hoặc tác giả" style="margin:0;flex:1"><button class="btn small primary" data-act="au-find">Tìm</button></div><div id="auR" class="btn-row"></div>' +
     '<div class="btn-row" style="margin-top:4px"><a class="btn small gold" href="' + RS_HOME + '" target="_blank" rel="noopener" data-rs="1">Sách đang nghe nhiều trên Radio Sách</a></div><p class="small muted" style="margin-top:6px">Trang chủ Radio Sách có mục sách mới, sách được nghe nhiều và gợi ý theo thể loại. App mở trang để bạn nghe, rồi quay lại ghi phút.</p></div>' +
     '<div class="card" style="margin-top:10px"><p class="small muted">' + esc(why) + '</p><div class="chips" style="margin-top:6px">' + BOOK_RECS[tag].map(t => '<button class="chip mini" data-act="au-find" data-q="' + esc(t) + '">' + esc(t) + '</button>').join('') + '</div><div class="chips" style="margin-top:8px">' + Object.keys(BOOK_RECS).filter(k => k !== tag).map(k => '<button class="chip mini" data-act="au-tag" data-v="' + k + '">' + {'tinh-than':'Tĩnh tâm', 'thoi-quen':'Thói quen', 'van-dong':'Vận động', 'phat-trien':'Phát triển'}[k] + '</button>').join('') + '</div></div>' +
-    '<section class="sec"><div class="sec-h"><h2>Podcast trên Apple Podcasts</h2><button class="linkish small" data-act="pod-add">+ Thêm podcast</button></div><div class="list">' +
-    mine.concat(POD_PICKS).map((p, i) => '<div class="ab"><div><h3>' + esc(p.n) + '</h3><p class="small muted">' + esc(p.d || 'Podcast của bạn') + '</p></div><div class="ab-b"><a class="btn small ' + (p.u ? 'primary' : 'ghost') + '" href="' + esc(podUrl(p)) + '" target="_blank" rel="noopener" data-pod="' + esc(p.n) + '">' + (p.u ? 'Nghe' : 'Tìm') + '</a>' + (i < mine.length ? '<button class="x" data-act="pod-del" data-i="' + i + '" aria-label="Xóa">×</button>' : '') + '</div></div>').join('') +
-    '</div><p class="small muted" style="margin-top:6px">Trên iPhone, link mở thẳng app Podcasts. Nghe xong quay lại, app hỏi để ghi phút vào mục tiêu đọc và học.</p></section></section>';
+    '<section class="sec"><div class="sec-h"><h2>Podcast nghe trong app</h2><button class="linkish small" data-act="pod-add">+ Thêm podcast</button></div><div class="list">' +
+    podListHtml(mine).replace(/^/, '') + [].join('') +
+    '</div><p class="small muted" style="margin-top:6px">Bấm Nghe để mở danh sách tập và nghe ngay trong app: không bị chuyển sang app Podcasts, khóa máy vẫn phát, điều khiển được ở màn hình khóa, nhớ chỗ đang nghe, phút nghe tự cộng vào mục tiêu đọc và học.</p></section></section>';
 }
+
+/* ================= v3.4: nhạc tập trung, podcast trong app, thanh đang phát ================= */
+const ICO_PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>', ICO_PAUSE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>', ICO_X = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const NP = {src:null};
+function npEl(){ let b = $('#npBar'); if(!b){ b = document.createElement('div'); b.id = 'npBar'; b.hidden = true; document.body.appendChild(b); } return b; }
+function npPos(){ const b = $('#npBar'); if(!b || b.hidden) return; const t = $('#tabs'); let off = 10; if(t && !t.hidden){ const r = t.getBoundingClientRect(); if(r.height < 160 && r.top > innerHeight / 2) off = innerHeight - r.top + 8; } b.style.bottom = off + 'px'; }
+addEventListener('resize', npPos);
+function npPaint(){
+  const b = npEl();
+  if(NP.src === 'pod' && POD.ep){ const e = POD.ep, a = POD.el, pl = a && !a.paused, pr = a && a.duration ? a.currentTime / a.duration * 100 : 0;
+    b.innerHTML = '<div class="np-a"' + (e.img ? ' style="background-image:url(\'' + esc(e.img) + '\')"' : '') + '></div><button class="np-t" data-act="pod-full"><b>' + esc(e.t) + '</b><span>' + esc(e.show || 'Podcast') + (POD.sleepAt ? ' · tắt sau ' + Math.max(1, Math.ceil((POD.sleepAt - Date.now()) / 60000)) + ' phút' : '') + '</span></button><button class="np-b" data-act="pod-skip" data-v="-15">-15</button><button class="np-b main" data-act="pod-toggle" aria-label="' + (pl ? 'Tạm dừng' : 'Phát') + '">' + (pl ? ICO_PAUSE : ICO_PLAY) + '</button><button class="np-b" data-act="pod-skip" data-v="30">+30</button><button class="np-b" data-act="pod-close" aria-label="Tắt">' + ICO_X + '</button><div class="np-p"><i style="width:' + pr.toFixed(1) + '%"></i></div>';
+    b.hidden = false; }
+  else if(NP.src === 'fm' && FM.k){ const P = FM_P.find(x => x.id === FM.k), left = FM.endAt ? Math.max(0, FM.endAt - Date.now()) : 0;
+    b.innerHTML = '<div class="np-a" style="background:' + P.bg + '"></div><button class="np-t" data-act="go" data-v="tap-trung" data-s="doc"><b>Nhạc tập trung · ' + esc(P.n) + '</b><span>' + (FM.paused ? 'Tạm dừng' : left ? 'Còn ' + fmtDur(left / 1000) : 'Phát đến khi bạn tắt') + '</span></button><button class="np-b main" data-act="fm-toggle" aria-label="' + (FM.paused ? 'Phát' : 'Tạm dừng') + '">' + (FM.paused ? ICO_PLAY : ICO_PAUSE) + '</button><button class="np-b" data-act="fm-stop" aria-label="Tắt">' + ICO_X + '</button>';
+    b.hidden = false; }
+  else b.hidden = true;
+  document.body.classList.toggle('np-on', !b.hidden);
+  npPos();
+}
+
+/* ---------- Nhạc tập trung: mỗi cảnh là một tổ hợp âm thanh app tự tạo (không cần mạng) ---------- */
+const FM_P = [
+  {id:'doc', n:'Đọc sách', d:'Piano chậm, mưa rất xa', mix:[{k:'piano4', v:.85}, {k:'rain', v:.28}], bg:'linear-gradient(135deg,#3B82C4,#7FB7E8)'},
+  {id:'hoc', n:'Học bài', d:'Lo-fi nhẹ, tiếng ồn nâu che tiếng ồn', mix:[{k:'lofi2', v:.8}, {k:'brown', v:.22}], bg:'linear-gradient(135deg,#7A62E0,#B49CFF)'},
+  {id:'sau', n:'Làm việc sâu', d:'Tiếng ồn nâu và sóng Beta (tai nghe)', mix:[{k:'brown', v:.7}, {k:'bin_beta', v:.35}], bg:'linear-gradient(135deg,#1F2347,#4C5FEF)'},
+  {id:'nho', n:'Ôn thi, ghi nhớ', d:'Sóng Alpha nhẹ, hợp âm bình minh', mix:[{k:'bin_alpha', v:.4}, {k:'pad3', v:.45}], bg:'linear-gradient(135deg,#1F6B4F,#5FD3A8)'},
+  {id:'viet', n:'Viết, sáng tạo', d:'Lo-fi ấm, suối chảy', mix:[{k:'lofi4', v:.75}, {k:'stream', v:.3}], bg:'linear-gradient(135deg,#E5533C,#FF9A5C)'},
+  {id:'mua', n:'Mưa đêm', d:'Mưa, piano thưa', mix:[{k:'rain', v:.6}, {k:'piano2', v:.55}], bg:'linear-gradient(135deg,#283A5B,#5A7AA8)'},
+  {id:'rung', n:'Rừng sáng', d:'Chim hót, suối, gió nhẹ', mix:[{k:'birds', v:.5}, {k:'stream', v:.4}], bg:'linear-gradient(135deg,#3E7C3A,#9CD67A)'},
+  {id:'gam', n:'Tập trung cao', d:'Sóng Gamma 40 Hz, tiếng ồn hồng (tai nghe)', mix:[{k:'bin_gamma', v:.35}, {k:'pink', v:.25}], bg:'linear-gradient(135deg,#8A2E6E,#E07AA0)'}
+];
+const FM = {k:null, endAt:0, iv:null, paused:false, min:50, t0:0};
+function fmStart(id){
+  const P = FM_P.find(x => x.id === id); if(!P) return;
+  if(POD.el && !POD.el.paused) POD.el.pause();
+  ensureAudio(); bgSilent(true);
+  Mix.play(P.mix, S.profile.calmVol != null ? S.profile.calmVol : 0.6);
+  FM.min = V3().fmMin != null ? V3().fmMin : 50;
+  Object.assign(FM, {k:id, paused:false, t0:Date.now(), endAt:FM.min ? Date.now() + FM.min * 60000 : 0});
+  clearInterval(FM.iv); FM.iv = setInterval(fmTick, 1000); NP.src = 'fm'; V3().fmLast = id; persist(); npPaint(); fmRepaint();
+}
+function fmStop(fade, quiet){
+  clearInterval(FM.iv); const was = FM.k, t0 = FM.t0; FM.k = null; FM.endAt = 0; Mix.stop(fade == null ? 1.5 : fade); if(NP.src === 'fm') NP.src = (POD.ep ? 'pod' : null); npPaint(); fmRepaint();
+  const min = Math.round((Date.now() - t0) / 60000);
+  if(!quiet && was === 'doc' && min >= 5) toast('Vừa đọc khoảng ' + min + ' phút cùng nhạc?', 'Ghi', () => { S.readLog.push({id:uid(), d:todayStr(), t:Date.now(), min, pages:0, book:null}); persist(); rerender(); });
+}
+function fmTick(){
+  if(!FM.k) return;
+  if(FM.endAt && !FM.paused && Date.now() >= FM.endAt){ fmStop(5); softTone(528, 2.4, .1); toast('Hết ' + FM.min + ' phút tập trung. Đứng dậy, nhìn xa và uống ngụm nước nhé.'); return; }
+  if(FM.paused && FM.endAt) FM.endAt += 1000;
+  if(NP.src === 'fm') npPaint();
+}
+function fmRepaint(){ const c = $('.fm'); if(c){ const d = document.createElement('div'); d.innerHTML = fmCardHtml(); c.replaceWith(d.firstChild); } }
+function fmCardHtml(){
+  const v = V3(), mn = v.fmMin != null ? v.fmMin : 50, vol = S.profile.calmVol != null ? S.profile.calmVol : 0.6;
+  return '<section class="fm"><h2>Nhạc tập trung</h2><p class="fm-s">Cho lúc đọc sách, học bài, làm việc. App tự tạo âm thanh, không cần mạng. Sóng não 2 tai cần đeo tai nghe.</p><div class="fm-g">' +
+    FM_P.map(P => '<button class="fm-t" data-act="fm-play" data-k="' + P.id + '" aria-pressed="' + (FM.k === P.id) + '"><span class="fm-eq"><i></i><i></i><i></i></span><b>' + esc(P.n) + '</b><span>' + esc(P.d) + '</span></button>').join('') + '</div>' +
+    '<div class="fm-c">' + [[25, '25 phút'], [50, '50 phút'], [90, '90 phút'], [0, 'Không hẹn giờ']].map(([k, l]) => '<button class="chip mini" data-act="fm-min" data-v="' + k + '" aria-pressed="' + (mn === k) + '">' + l + '</button>').join('') + '</div>' +
+    '<label class="fm-v">Âm lượng <input type="range" id="fmVol" min="0.05" max="1" step="0.05" value="' + vol + '"></label>' +
+    (FM.k ? '<p class="fm-n">Đang phát ' + esc(FM_P.find(x => x.id === FM.k).n) + (FM.endAt ? ', tự tắt nhẹ sau ' + Math.ceil(Math.max(0, FM.endAt - Date.now()) / 60000) + ' phút' : '') + '. <button data-act="fm-stop">Tắt</button> · <button data-act="fm-lock">Phát khi khóa máy</button></p>' : '<p class="fm-n">Muốn khóa máy để đọc sách giấy? Chọn một cảnh rồi bấm “Phát khi khóa máy”.</p>') + '</section>';
+}
+document.addEventListener('input', e => { if(e.target && e.target.id === 'fmVol'){ S.profile.calmVol = +e.target.value; try{ Mix.setVol(+e.target.value); }catch(x){} persist(); } });
+const _bgSleepStart34 = bgSleepStart;
+bgSleepStart = function(mix, min, title){ BGS.kindLabel = FM.lockNext ? 'Nhạc tập trung' : null; FM.lockNext = false; return _bgSleepStart34(mix, min, title); };
+Object.assign(ACT, {
+  'fm-play': b => { const k = b.dataset.k; if(FM.k === k){ fmStop(1, true); return; } fmStart(k); },
+  'fm-min': b => { const v = +b.dataset.v; V3().fmMin = v; persist(); FM.min = v; if(FM.k){ FM.endAt = v ? Date.now() + v * 60000 : 0; npPaint(); } b.parentNode.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === b))); },
+  'fm-toggle': () => { if(!FM.k) return; FM.paused = !FM.paused; Mix.pause(FM.paused); npPaint(); },
+  'fm-stop': () => fmStop(1.2),
+  'fm-lock': () => { const P = FM_P.find(x => x.id === FM.k); if(!P) return; const min = FM.min || 60; fmStop(0.3, true); FM.lockNext = true; bgSleepStart(P.mix, min, P.n); }
+});
+const _readHtml34 = readHtml;
+readHtml = function(){ return fmCardHtml() + '<div style="height:14px"></div>' + _readHtml34(); };
+const _focusSessionHtml34 = focusSessionHtml;
+focusSessionHtml = function(){ return _focusSessionHtml34().replace('<h2>Âm thanh tập trung</h2>', '<h2>Âm thanh đi kèm đồng hồ</h2>') + '<div style="height:14px"></div>' + fmCardHtml(); };
+
+/* ---------- Podcast nghe ngay trong app: lấy danh sách tập từ Apple Podcasts, phát bằng trình phát của app ---------- */
+const POD = {el:null, ep:null, list:[], show:null, sleepAt:0, lastT:0, acc:0};
+function podJsonp(url){
+  POD.q = (POD.q || Promise.resolve()).then(() => new Promise((res, rej) => {
+    const sc = document.createElement('script'); let done = false;
+    const fin = (ok, v) => { if(done) return; done = true; clearTimeout(to); try{ delete window.__nhipPod; }catch(e){ window.__nhipPod = undefined; } sc.remove(); ok ? res(v) : rej(v); };
+    window.__nhipPod = d => fin(true, d);
+    const to = setTimeout(() => fin(false, new Error('hết giờ')), 15000);
+    sc.onerror = () => fin(false, new Error('mạng'));
+    sc.src = url + (url.includes('?') ? '&' : '?') + 'callback=__nhipPod'; document.head.appendChild(sc);
+  }));
+  const p = POD.q; POD.q = p.catch(() => {}); return p;
+}
+function podIdOf(p){ const m = /\/id(\d+)/.exec(p.u || ''); return m ? m[1] : (V3().podIds || {})[p.n] || null; }
+async function podFindId(p){
+  let id = podIdOf(p); if(id) return id;
+  const d = await podJsonp('https://itunes.apple.com/search?media=podcast&entity=podcast&limit=5&country=VN&term=' + encodeURIComponent(p.q || p.n));
+  const r = (d && d.results || []); const norm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const hit = r.find(x => norm(x.collectionName).includes(norm(p.n))) || r[0]; if(!hit) throw new Error('không tìm thấy');
+  const v = V3(); v.podIds = v.podIds || {}; v.podIds[p.n] = String(hit.collectionId); persist(); return String(hit.collectionId);
+}
+async function podEpisodes(id){
+  const d = await podJsonp('https://itunes.apple.com/lookup?id=' + id + '&media=podcast&entity=podcastEpisode&limit=40&country=VN');
+  const r = d && d.results || [], sh = r.find(x => x.wrapperType === 'track' || x.kind === 'podcast') || {};
+  const show = {id, n:sh.collectionName || '', img:sh.artworkUrl600 || sh.artworkUrl100 || ''};
+  const eps = r.filter(x => x.wrapperType === 'podcastEpisode' && x.episodeUrl).map(x => ({t:x.trackName, u:String(x.episodeUrl).replace(/^http:/, 'https:'), d:(x.releaseDate || '').slice(0, 10), ms:x.trackTimeMillis || 0, img:x.artworkUrl600 || x.artworkUrl160 || show.img, show:show.n, sid:id}));
+  const v = V3(); v.podCache = v.podCache || {}; v.podCache[id] = {at:Date.now(), show, eps:eps.slice(0, 30)};
+  const ks = Object.keys(v.podCache); if(ks.length > 12){ ks.sort((a, b) => v.podCache[a].at - v.podCache[b].at); delete v.podCache[ks[0]]; }
+  persist(); return v.podCache[id];
+}
+function podKey(u){ let x = 2166136261; for(let i = 0; i < u.length; i++){ x ^= u.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x.toString(36); }
+function podPos(u){ return (V3().podPos || {})[podKey(u)] || null; }
+function podSavePos(){ const a = POD.el, e = POD.ep; if(!a || !e) return; const v = V3(); v.podPos = v.podPos || {}; const k = podKey(e.u); v.podPos[k] = {t:Math.floor(a.currentTime || 0), dur:Math.floor(a.duration || 0), at:Date.now(), done:a.duration ? a.currentTime > a.duration - 30 : false};
+  const ks = Object.keys(v.podPos); if(ks.length > 200){ ks.sort((x, y) => v.podPos[x].at - v.podPos[y].at); ks.slice(0, ks.length - 200).forEach(x => delete v.podPos[x]); }
+  v.podNow = {e}; persist(); }
+function podEl(){
+  if(POD.el) return POD.el;
+  const a = new Audio(); a.preload = 'metadata'; a.setAttribute('playsinline', ''); POD.el = a;
+  a.addEventListener('timeupdate', () => { const now = Date.now(); if(!a.paused && POD.lastT){ const dt = (now - POD.lastT) / 1000; if(dt > 0 && dt < 5) POD.acc += dt; } POD.lastT = now;
+    if(POD.acc >= 60) podLogMin(); if(now - (POD.saveT || 0) > 5000){ POD.saveT = now; podSavePos(); } if(POD.sleepAt && now >= POD.sleepAt){ a.pause(); POD.sleepAt = 0; toast('Đã tắt podcast theo hẹn giờ.'); } if(NP.src === 'pod') npPaint(); podFullPaint(true); });
+  a.addEventListener('play', () => { POD.lastT = Date.now(); NP.src = 'pod'; npPaint(); podFullPaint(); podMS(); });
+  a.addEventListener('pause', () => { POD.lastT = 0; podSavePos(); npPaint(); podFullPaint(); });
+  a.addEventListener('ended', () => { podSavePos(); if(POD.acc > 20) podLogMin(true); if(POD.sleepEnd){ POD.sleepEnd = false; npPaint(); return; } const i = POD.list.findIndex(x => x.u === POD.ep.u); const nx = i > 0 ? POD.list[i - 1] : null; if(nx && V3().podAuto !== false){ podPlay(nx); } else npPaint(); });
+  a.addEventListener('error', () => { if(!POD.ep) return; toast('Không phát được tập này (mạng hoặc máy chủ podcast). Thử lại, hoặc mở trong app Podcasts.'); npPaint(); });
+  return a;
+}
+/* phút nghe được cộng vào mục tiêu đọc và học, mỗi phút một lần, gộp theo tập */
+function podLogMin(final){
+  const m = Math.floor(POD.acc / 60) || (final ? 1 : 0); if(!m || !POD.ep) return; POD.acc -= m * 60; if(POD.acc < 0) POD.acc = 0;
+  const t = todayStr(), n = POD.ep.show || 'Podcast', e = S.readLog.find(x => x.d === t && x.pod === n && x.inapp);
+  if(e) e.min += m; else S.readLog.push({id:uid(), d:t, t:Date.now(), min:m, pages:0, book:null, pod:n, inapp:1});
+  persist();
+}
+function podMS(){
+  if(!('mediaSession' in navigator) || !POD.ep) return;
+  try{ navigator.mediaSession.metadata = new MediaMetadata({title:POD.ep.t, artist:POD.ep.show || 'Podcast', album:'Nhịp 21', artwork:POD.ep.img ? [{src:POD.ep.img, sizes:'600x600', type:'image/jpeg'}] : []});
+    const A = POD.el, set = (k, f) => { try{ navigator.mediaSession.setActionHandler(k, f); }catch(e){} };
+    set('play', () => A.play()); set('pause', () => A.pause()); set('seekbackward', () => { A.currentTime = Math.max(0, A.currentTime - 15); }); set('seekforward', () => { A.currentTime = Math.min(A.duration || 1e9, A.currentTime + 30); });
+    set('seekto', d => { if(d.seekTime != null) A.currentTime = d.seekTime; });
+    set('nexttrack', () => { const i = POD.list.findIndex(x => x.u === POD.ep.u); if(i > 0) podPlay(POD.list[i - 1]); });
+    set('previoustrack', () => { const i = POD.list.findIndex(x => x.u === POD.ep.u); if(i >= 0 && i < POD.list.length - 1) podPlay(POD.list[i + 1]); });
+  }catch(e){}
+}
+function podPlay(e){
+  const a = podEl(); if(FM.k) fmStop(0.8, true); try{ voiceStop(); }catch(x){}
+  if(POD.ep && POD.ep.u !== e.u){ podSavePos(); if(POD.acc > 20) podLogMin(true); }
+  POD.ep = e; POD.acc = 0; NP.src = 'pod';
+  if(a.dataset.u !== e.u){ a.src = e.u; a.dataset.u = e.u; const ps = podPos(e.u); a.addEventListener('loadedmetadata', function f(){ a.removeEventListener('loadedmetadata', f); if(ps && !ps.done && ps.t > 5) a.currentTime = ps.t; a.playbackRate = V3().podRate || 1; }); }
+  a.playbackRate = V3().podRate || 1;
+  const pr = a.play(); if(pr && pr.catch) pr.catch(() => {});
+  npPaint();
+}
+function podEpRow(e, cur){
+  const ps = podPos(e.u), dur = e.ms ? Math.round(e.ms / 60000) : ps && ps.dur ? Math.round(ps.dur / 60) : 0, pr = ps && ps.dur ? Math.min(100, ps.t / ps.dur * 100) : 0;
+  return '<button class="pd-e' + (cur ? ' cur' : '') + (ps && ps.done ? ' done' : '') + '" data-act="pod-ep" data-u="' + esc(e.u) + '"><span class="pd-pl">' + (cur && POD.el && !POD.el.paused ? ICO_PAUSE : ICO_PLAY) + '</span><span class="pd-i"><b>' + esc(e.t) + '</b><span>' + (e.d ? viDate(e.d) : '') + (dur ? ' · ' + dur + ' phút' : '') + (ps && ps.done ? ' · đã nghe' : pr > 2 ? ' · còn ' + Math.max(1, Math.round((ps.dur - ps.t) / 60)) + ' phút' : '') + '</span>' + (pr > 2 && !(ps && ps.done) ? '<span class="pd-bar"><i style="width:' + pr.toFixed(0) + '%"></i></span>' : '') + '</span></button>';
+}
+async function podShow(p){
+  const ext = podUrl(p);
+  openSheet(p.n, '<div id="pdBox"><p class="small muted">Đang tải danh sách tập…</p></div><p class="small muted" style="margin-top:12px">Nghe ngay trong app: bấm nút quay lại vẫn ở Nhịp 21, khóa máy vẫn phát, phút nghe tự cộng vào mục tiêu đọc và học. <a href="' + esc(ext) + '" target="_blank" rel="noopener" data-pod="' + esc(p.n) + '">Mở trong app Podcasts</a></p>');
+  const box = () => $('#pdBox');
+  const draw = c => { if(!box()) return; POD.list = c.eps; POD.show = c.show;
+    box().innerHTML = '<div class="pd-h">' + (c.show.img ? '<img src="' + esc(c.show.img) + '" alt="">' : '<div class="pd-ph"></div>') + '<div><b>' + esc(c.show.n || p.n) + '</b><span>' + c.eps.length + ' tập gần nhất' + (Date.now() - c.at > 6 * 3600000 ? ' · lưu lúc ' + viDate(new Date(c.at).toISOString().slice(0, 10)) : '') + '</span></div></div>' +
+      (c.eps.length ? c.eps.map(e => podEpRow(e, POD.ep && POD.ep.u === e.u)).join('') : '<p class="empty">Chương trình này chưa có tập nghe được.</p>'); };
+  let id = null;
+  try{ id = await podFindId(p); }catch(e){}
+  const cache = id && V3().podCache && V3().podCache[id];
+  if(cache) draw(cache);
+  if(!id){ if(box()) box().innerHTML = '<p class="small">Không tìm được chương trình (có thể đang mất mạng). <a href="' + esc(ext) + '" target="_blank" rel="noopener" data-pod="' + esc(p.n) + '">Mở trong app Podcasts</a></p>'; return; }
+  try{ const c = await podEpisodes(id); draw(c); }catch(e){ if(!cache && box()) box().innerHTML = '<p class="small">Không tải được danh sách tập (mạng yếu hoặc Apple chặn). <a href="' + esc(ext) + '" target="_blank" rel="noopener" data-pod="' + esc(p.n) + '">Mở trong app Podcasts</a></p>'; }
+}
+function podFullHtml(){
+  const e = POD.ep, a = POD.el; if(!e || !a) return '<p class="empty">Chưa phát tập nào.</p>';
+  const d = a.duration || (e.ms / 1000) || 0, t = a.currentTime || 0, rt = V3().podRate || 1;
+  return '<div class="pf" id="pfBox">' + (e.img ? '<img src="' + esc(e.img) + '" alt="">' : '<div class="pd-ph"></div>') + '<h3>' + esc(e.t) + '</h3><p class="pf-s">' + esc(e.show || '') + '</p>' +
+    '<input type="range" id="pfSeek" min="0" max="' + Math.max(1, Math.floor(d)) + '" step="1" value="' + Math.floor(t) + '"><div class="pf-tm"><span id="pfT">' + fmtDur(t) + '</span><span>-' + fmtDur(Math.max(0, d - t)) + '</span></div>' +
+    '<div class="pf-c"><button data-act="pod-skip" data-v="-15">-15</button><button class="main" data-act="pod-toggle">' + (a.paused ? ICO_PLAY : ICO_PAUSE) + '</button><button data-act="pod-skip" data-v="30">+30</button></div>' +
+    '<p class="small" style="font-weight:800">Tốc độ</p><div class="chips" style="justify-content:center;margin-top:4px">' + [0.8, 1, 1.25, 1.5, 1.75, 2].map(r => '<button class="chip mini" data-act="pod-rate" data-v="' + r + '" aria-pressed="' + (rt === r) + '">' + String(r).replace('.', ',') + '×</button>').join('') + '</div>' +
+    '<p class="small" style="font-weight:800;margin-top:10px">Hẹn giờ tắt</p><div class="chips" style="justify-content:center;margin-top:4px">' + [[0, 'Không'], [15, '15 phút'], [30, '30 phút'], [45, '45 phút'], [-1, 'Hết tập này']].map(([k, l]) => '<button class="chip mini" data-act="pod-sleep" data-v="' + k + '" aria-pressed="' + (k === -1 ? !!POD.sleepEnd : k === 0 ? !POD.sleepAt && !POD.sleepEnd : false) + '">' + l + '</button>').join('') + '</div>' +
+    (POD.sleepAt ? '<p class="small muted" style="margin-top:6px">Tắt sau ' + Math.ceil((POD.sleepAt - Date.now()) / 60000) + ' phút.</p>' : '') +
+    '<div class="chips" style="justify-content:center;margin-top:10px"><button class="chip mini" data-act="pod-auto" aria-pressed="' + (V3().podAuto !== false) + '">Tự phát tập tiếp theo</button></div></div>';
+}
+function podFullPaint(light){
+  const box = $('#pfBox'); if(!box) return;
+  if(light){ const a = POD.el, s = $('#pfSeek'), t = $('#pfT'); if(a && s && document.activeElement !== s){ s.max = Math.max(1, Math.floor(a.duration || 0)); s.value = Math.floor(a.currentTime || 0); } if(t && a) t.textContent = fmtDur(a.currentTime || 0); return; }
+  const d = document.createElement('div'); d.innerHTML = podFullHtml(); box.replaceWith(d.firstChild);
+}
+document.addEventListener('change', e => { if(e.target && e.target.id === 'pfSeek' && POD.el){ POD.el.currentTime = +e.target.value; } });
+function podListHtml(mine){
+  const L = mine.concat(POD_PICKS), now = (V3().podNow || {}).e;
+  let h = '';
+  if(now && now.u){ const ps = podPos(now.u); if(ps && !ps.done && ps.t > 30) h += '<div class="card" style="margin-bottom:8px"><p class="small muted">Đang nghe dở</p>' + podEpRow(now, POD.ep && POD.ep.u === now.u) + '</div>'; }
+  return h + L.map((p, i) => { const c = V3().podCache && podIdOf(p) && V3().podCache[podIdOf(p)];
+    return '<div class="ab"><div class="pd-row">' + (c && c.show.img ? '<img class="pd-th" src="' + esc(c.show.img) + '" alt="">' : '') + '<div><h3>' + esc(p.n) + '</h3><p class="small muted">' + esc(p.d || 'Podcast của bạn') + '</p></div></div><div class="ab-b"><button class="btn small primary" data-act="pod-show" data-i="' + i + '">Nghe</button>' + (i < mine.length ? '<button class="x" data-act="pod-del" data-i="' + i + '" aria-label="Xóa">×</button>' : '') + '</div></div>'; }).join('');
+}
+Object.assign(ACT, {
+  'pod-show': b => { const mine = V3().pods || [], L = mine.concat(POD_PICKS), p = L[+b.dataset.i]; if(p) podShow(p); },
+  'pod-ep': b => { const u = b.dataset.u, now = (V3().podNow || {}).e; const e = POD.list.find(x => x.u === u) || (now && now.u === u ? now : null); if(!e) return;
+    if(POD.ep && POD.ep.u === u && POD.el){ if(POD.el.paused) POD.el.play(); else POD.el.pause(); } else podPlay(e);
+    b.closest('.sheet-panel, .card, section') && setTimeout(() => { document.querySelectorAll('.pd-e').forEach(x => { const ee = POD.list.find(y => y.u === x.dataset.u) || (now && now.u === x.dataset.u ? now : null); if(ee){ const d = document.createElement('div'); d.innerHTML = podEpRow(ee, POD.ep && POD.ep.u === ee.u); x.replaceWith(d.firstChild); } }); }, 300); },
+  'pod-toggle': () => { const a = POD.el; if(!a || !POD.ep) return; if(a.paused){ const p = a.play(); if(p && p.catch) p.catch(() => {}); } else a.pause(); },
+  'pod-skip': b => { const a = POD.el; if(!a) return; a.currentTime = Math.max(0, Math.min((a.duration || 1e9) - 1, a.currentTime + +b.dataset.v)); },
+  'pod-close': () => { if(POD.el){ POD.el.pause(); } podSavePos(); if(POD.acc > 20) podLogMin(true); POD.ep = null; NP.src = FM.k ? 'fm' : null; npPaint(); },
+  'pod-full': () => openSheet('Đang nghe', podFullHtml()),
+  'pod-rate': b => { const r = +b.dataset.v; V3().podRate = r; persist(); if(POD.el) POD.el.playbackRate = r; b.parentNode.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === b))); },
+  'pod-sleep': b => { const v = +b.dataset.v; POD.sleepEnd = v === -1; POD.sleepAt = v > 0 ? Date.now() + v * 60000 : 0; podFullPaint(); npPaint(); toast(v === 0 ? 'Đã bỏ hẹn giờ.' : v === -1 ? 'Tắt khi hết tập này.' : 'Tắt sau ' + v + ' phút.'); },
+  'pod-auto': b => { const v = V3(); v.podAuto = v.podAuto === false; persist(); b.setAttribute('aria-pressed', String(v.podAuto !== false)); }
+});
 const _listen0 = listenHtml;
 listenHtml = function(){ return v3AudioHtml() + _listen0(); };
 Object.assign(ACT, {
@@ -10658,7 +11367,7 @@ function applyStyle(){ document.documentElement.setAttribute('data-style', hsSty
 /* bản 2.7 có kiểu Thư thả (data-vibe). Khi chọn Headspace thì bỏ lớp màu Thư thả để không đè màu */
 if(typeof applyVibe === 'function'){ const _av0 = applyVibe; applyVibe = function(){ _av0(); if(hsStyle() === 'hs') delete document.documentElement.dataset.vibe; }; }
 if(ACT['buddy-save']){ const _bs0 = ACT['buddy-save']; ACT['buddy-save'] = b => { const v0 = S.profile.vibe; _bs0(b); if(S.profile.vibe !== v0 && hsStyle() === 'hs'){ S.profile.style = 'warm'; persist(); applyStyle(); renderAll(); } }; }
-const HS_BANNERS = [['Mới 3.3: giọng thu sẵn đọc cả bài thiền mới, bài tập đồ trong nhà, báo GPS', 'tam-tri', 'thien'], ['Mới 3.3: hình 3D sửa tư thế, có ghế, sofa, bậc thang, cửa', 'van-dong', 'bai-tap'], ['Mới: lộ trình từ yếu tới mạnh, tập ở nhà không cần dụng cụ', 'van-dong', 'so-ta'], ['Mới: 27 bài thiền trong 5 gói, nghe như một khóa ngắn', 'tam-tri', 'thien'], ['Mới: tập nhanh 7–15 phút buổi tối trước bữa cơm', 'van-dong', 'bai-tap'], ['Mới: bài đọc ngắn về ngủ, ăn, tập, tâm trí', 'tam-tri', 'bai-doc']];
+const HS_BANNERS = [['Mới 3.4: nhạc tập trung cho đọc sách, học bài', 'tap-trung', 'doc'], ['Mới 3.4: HLV nhóm cơ gợi ý tập gì hôm nay, tự dời lịch', 'van-dong', 'lich'], ['Mới 3.4: chạy GPS bỏ túi được, không tắt nhạc app khác', 'van-dong', 'chay'], ['Mới 3.3: giọng thu sẵn đọc cả bài thiền mới, bài tập đồ trong nhà, báo GPS', 'tam-tri', 'thien'], ['Mới 3.3: hình 3D sửa tư thế, có ghế, sofa, bậc thang, cửa', 'van-dong', 'bai-tap'], ['Mới: lộ trình từ yếu tới mạnh, tập ở nhà không cần dụng cụ', 'van-dong', 'so-ta'], ['Mới: 27 bài thiền trong 5 gói, nghe như một khóa ngắn', 'tam-tri', 'thien'], ['Mới: tập nhanh 7–15 phút buổi tối trước bữa cơm', 'van-dong', 'bai-tap'], ['Mới: bài đọc ngắn về ngủ, ăn, tập, tâm trí', 'tam-tri', 'bai-doc']];
 function hsHeader(){
   const top = $('.top'); if(!top || top.dataset.hs) return; top.dataset.hs = '1';
   const brand = top.querySelector('.brand');
@@ -10789,16 +11498,466 @@ RENDER['van-dong'] = function(){
 const _openSettings1 = openSettings;
 openSettings = function(){
   _openSettings1();
-  try{ const seg = $('#sheet [data-act="v3-theme"]'); if(seg){ const box = seg.closest('.bk'); const d = document.createElement('div'); d.innerHTML = '<p class="small" style="font-weight:800;margin-top:12px">Phong cách</p><div class="seg" style="margin-top:6px">' + [['hs','Headspace (mới)'],['warm','Thư thả / Tươi sáng (2.7)']].map(([k, l]) => '<button data-act="hs-style" data-v="' + k + '" aria-pressed="' + (hsStyle() === k) + '">' + l + '</button>').join('') + '</div>' + oefPanelHtml(); box.appendChild(d); } }catch(e){ console.error(e); }
+  try{ const seg = $('#sheet [data-act="v3-theme"]'); if(seg){ const box = seg.closest('.bk'); const d = document.createElement('div'); d.innerHTML = '<p class="small" style="font-weight:800;margin-top:12px">Phong cách</p><div class="seg" style="margin-top:6px">' + [['hs','Headspace (mới)'],['warm','Thư thả (2.7)']].map(([k, l]) => '<button data-act="hs-style" data-v="' + k + '" aria-pressed="' + (hsStyle() === k) + '">' + l + '</button>').join('') + '</div>' + oefPanelHtml(); box.appendChild(d); } }catch(e){ console.error(e); }
 };
 /* tìm kiếm có cả bài trong gói thiền (đã nằm trong MEDS) */
 _sidx = null;
+/* v3.4: đặt thẻ HLV nhóm cơ */
+const _rvd34 = RENDER['van-dong'];
+RENDER['van-dong'] = function(){
+  _rvd34();
+  try{ const el = $('#v-van-dong'), seg = UI.seg['van-dong'];
+    if(seg === 'lich'){ const pm = el.querySelector('[data-act="plan-mode"]'), at = pm ? pm.parentNode : null; const d = document.createElement('div'); d.innerHTML = coCardHtml(); if(at) at.after(d.firstChild); else el.appendChild(d.firstChild); }
+    if(seg === 'so-ta'){ const mm = el.querySelector('.mmc, .muscle-map, [data-act^="mm-"]'); const sec = mm && mm.closest('section'); if(sec){ const d = document.createElement('div'); d.innerHTML = coCardHtml(); sec.before(d.firstChild); } }
+  }catch(e){ console.error(e); }
+};
+const _rhn34 = RENDER['hom-nay'];
+RENDER['hom-nay'] = function(){
+  _rhn34();
+  try{ const el = $('#v-hom-nay'), h = coMiniHtml(); if(h){ const q = el.querySelector('.qcard'), d = document.createElement('div'); d.innerHTML = h; if(q) q.before(d.firstChild); } }catch(e){ console.error(e); }
+};
+
+/* ================= v3.4: mỗi ngày một bài viết, thêm câu nói ================= */
+ARTS.push(
+  {"id": "gio-day", "t": "Giờ thức dậy cố định", "s": "Chiếc neo quan trọng nhất của đồng hồ sinh học", "c": "sky", "i": "sun", "min": 3, "p": ["Nhiều người cố đi ngủ sớm nhưng vẫn trằn trọc. Cách hiệu quả hơn thường là giữ giờ thức dậy cố định, kể cả cuối tuần. Đồng hồ sinh học “đặt lại” mỗi sáng dựa vào lúc bạn thức dậy và gặp ánh sáng.", "Khi giờ dậy đều, cơn buồn ngủ buổi tối cũng tự đến đều hơn sau khoảng 15–16 giờ thức. Ngủ bù đến trưa ngày nghỉ làm đồng hồ lệch, giống như bay qua vài múi giờ, nên tối Chủ nhật khó ngủ và sáng thứ Hai uể oải.", "Nếu đêm qua ngủ muộn, vẫn dậy đúng giờ, rồi bù bằng giấc trưa ngắn 15–20 phút. Lệch tối đa khoảng một giờ vào cuối tuần là chấp nhận được.", "Thử hôm nay: chọn một giờ dậy bạn giữ được cả 7 ngày, đặt báo thức, và ra chỗ có ánh sáng trong 10 phút đầu sau khi dậy."]},
+  {"id": "dien-thoai-dem", "t": "Điện thoại trước giờ ngủ", "s": "Không chỉ ánh sáng xanh, mà còn vì đầu óc bị kéo đi", "c": "sky", "i": "moon", "min": 3, "p": ["Ánh sáng màn hình buổi tối có thể làm chậm tín hiệu buồn ngủ, nhưng phần lớn vấn đề nằm ở nội dung: tin nhắn công việc, mạng xã hội, video ngắn giữ đầu óc ở trạng thái tỉnh và khiến ta thức quá giờ định ngủ.", "Chế độ ban đêm giúp được một chút, không giải quyết hết. Điều có ích hơn là tạo một “vùng đệm” 30–60 phút trước khi ngủ, không làm việc và không lướt mạng.", "Dùng khoảng thời gian đó cho việc chậm: đọc sách giấy, tắm nước ấm, giãn cơ nhẹ, nghe một bài ru ngủ. Sạc điện thoại ngoài tầm tay cũng là mẹo đơn giản mà rất hiệu quả.", "Thử hôm nay: đặt báo nhắc “cất điện thoại” trước giờ ngủ 45 phút, và để máy sạc ở bàn xa giường."]},
+  {"id": "nam-khong-ngu", "t": "Nằm mãi không ngủ được", "s": "Rời giường một lúc còn tốt hơn cố ép mình ngủ", "c": "sky", "i": "moon", "min": 4, "p": ["Càng cố ngủ càng tỉnh, vì cố gắng làm cơ thể căng lên. Nếu nằm khoảng 20 phút mà vẫn tỉnh và thấy bực, các chuyên gia giấc ngủ khuyên nên ra khỏi giường.", "Ra chỗ khác, ánh sáng dịu, làm việc nhàm và êm: đọc vài trang sách, gấp quần áo, thở chậm. Khi thấy buồn ngủ lại thì mới quay về giường. Mục đích là để não gắn giường với ngủ, không gắn với trằn trọc.", "Đừng nhìn đồng hồ liên tục, vì tính toán “chỉ còn 4 tiếng” làm lo thêm. Sáng hôm sau vẫn dậy đúng giờ, không ngủ bù dài, để tối sau buồn ngủ đúng lúc.", "Mất ngủ kéo dài nhiều tuần, ảnh hưởng ban ngày, là lý do chính đáng để gặp bác sĩ. Liệu pháp nhận thức hành vi cho mất ngủ có hiệu quả tốt.", "Thử hôm nay: úp mặt đồng hồ, và nếu nằm lâu không ngủ được, ra ghế đọc sách 15 phút rồi quay lại."]},
+  {"id": "phong-ngu", "t": "Phòng ngủ mát, tối, yên", "s": "Ba điều chỉnh nhỏ cho giấc sâu hơn", "c": "sky", "i": "moon", "min": 3, "p": ["Thân nhiệt cần hạ nhẹ để vào giấc. Phòng hơi mát giúp điều đó dễ hơn: dùng quạt, điều hòa ở mức mát vừa, chăn mỏng. Tắm nước ấm một hai tiếng trước khi ngủ cũng giúp vì sau đó cơ thể tỏa nhiệt và mát dần.", "Bóng tối báo cho cơ thể rằng đã là đêm. Rèm dày, che đèn sạc, đèn chờ của thiết bị, hoặc dùng bịt mắt nếu phòng nhiều ánh sáng.", "Tiếng ồn bất chợt làm giấc ngủ nông đi dù ta không tỉnh hẳn. Nút tai hoặc tiếng ồn đều như quạt, mưa, tiếng ồn nâu che được các tiếng động đột ngột.", "Thử hôm nay: đi một vòng phòng ngủ lúc tắt đèn, tìm và che mọi đốm sáng nhỏ."]},
+  {"id": "ruou-ngu", "t": "Rượu bia và giấc ngủ", "s": "Dễ ngủ lúc đầu, nhưng giấc nửa đêm về sáng kém hẳn", "c": "sky", "i": "wave", "min": 3, "p": ["Rượu bia làm buồn ngủ nhanh, nên nhiều người nghĩ nó giúp ngủ. Thực tế khi cơ thể chuyển hóa rượu vào nửa sau của đêm, giấc ngủ bị chia cắt, hay tỉnh, ít giấc mơ và dậy vẫn mệt.", "Rượu còn làm giãn cơ vùng họng, dễ ngáy hơn, và khiến phải dậy đi vệ sinh. Tim đập nhanh hơn trong đêm, nên chỉ số hồi phục sáng hôm sau thường thấp.", "Nếu có uống, uống ít, uống sớm, xen nước lọc, và để khoảng vài tiếng trước khi ngủ.", "Thử hôm nay: nếu có buổi gặp mặt, chọn đồ uống không cồn cho ly thứ hai, và để ý giấc ngủ đêm đó khác thế nào."]},
+  {"id": "khoi-dong", "t": "Khởi động 5 phút đúng cách", "s": "Làm nóng bằng chuyển động, để giãn tĩnh cho cuối buổi", "c": "coral", "i": "move", "min": 3, "p": ["Khởi động tốt làm tăng nhiệt độ cơ, nhịp tim lên dần và các khớp trơn tru hơn. Năm phút là đủ cho hầu hết buổi tập ở nhà.", "Ưu tiên chuyển động: bước tại chỗ, xoay vai, xoay hông, đá chân nhẹ, squat nông, chống đẩy tựa tường. Giữ giãn tĩnh lâu trước khi tập sức mạnh không cần thiết, có thể để dành cho phần cuối.", "Bài khởi động nên giống phiên bản nhẹ của bài chính. Hôm tập chân thì squat không tạ và chùng gối; hôm tập tay thì chống đẩy nghiêng và kéo dây.", "Thử hôm nay: trước buổi tập, làm 5 động tác, mỗi động tác 40 giây, rồi mới vào hiệp đầu."]},
+  {"id": "dau-co", "t": "Đau mỏi cơ sau tập", "s": "Bình thường hay đáng lo? Phân biệt thế nào", "c": "coral", "i": "heart", "min": 4, "p": ["Cơ mỏi, ê ẩm tăng dần sau buổi tập mới hoặc nặng, rõ nhất sau 24–72 giờ, là hiện tượng thường gặp. Nó giảm dần trong vài ngày và nhẹ đi khi cơ quen bài.", "Vận động nhẹ như đi bộ, đạp xe chậm, giãn cơ nhẹ thường làm dễ chịu hơn là nằm im. Ngủ đủ và ăn đủ đạm giúp hồi phục.", "Đáng lưu ý khi: đau nhói, đau ở một điểm, đau ở khớp, sưng, bầm, hoặc đau làm thay đổi dáng đi. Khi đó nên dừng bài làm đau và hỏi người có chuyên môn. Nước tiểu sẫm như trà kèm đau cơ dữ dội sau buổi tập rất nặng cần đi khám ngay.", "Đau mỏi không phải thước đo buổi tập hiệu quả. Tập đều, tăng dần, ít mỏi vẫn tiến bộ tốt.", "Thử hôm nay: nếu đang mỏi chân, đi bộ nhẹ 15 phút thay vì nghỉ hẳn, và để HLV nhóm cơ gợi ý nhóm cơ đã hồi phục."]},
+  {"id": "tang-dan", "t": "Tăng dần, đừng tăng vọt", "s": "Bí quyết tiến bộ đều mà không chấn thương", "c": "coral", "i": "bolt", "min": 3, "p": ["Cơ, gân và xương thích nghi khi nhận thêm chút thử thách so với lần trước. Đó là nguyên tắc tăng tải dần.", "Thêm một chút mỗi lần: thêm 1–2 lần lặp, thêm một hiệp, chậm hơn ở pha hạ, hoặc chọn biến thể khó hơn một bậc. Không cần tăng tất cả cùng lúc.", "Với chạy bộ, nhiều người theo gợi ý không tăng tổng quãng đường mỗi tuần quá khoảng 10%, và cứ vài tuần có một tuần nhẹ. Gân thích nghi chậm hơn cơ, nên cảm thấy khỏe chưa chắc là gân đã sẵn sàng.", "Thử hôm nay: ở bài chính, làm thêm đúng một lần lặp so với buổi trước, giữ kỹ thuật như cũ."]},
+  {"id": "ngoi-lau", "t": "Ngồi lâu và những quãng nghỉ ngắn", "s": "Đứng dậy vài phút mỗi giờ quan trọng hơn bạn nghĩ", "c": "coral", "i": "move", "min": 3, "p": ["Ngồi liền nhiều giờ làm cơ ít hoạt động, lưng và hông cứng, và buổi chiều dễ uể oải. Kể cả người tập đều cũng nên chia nhỏ thời gian ngồi.", "Quy tắc dễ nhớ: mỗi 30–60 phút đứng dậy 2–3 phút. Đi lấy nước, vươn vai, xoay hông, vài cái squat tựa ghế, hoặc đi cầu thang một tầng.", "Gắn quãng nghỉ vào việc có sẵn: sau mỗi cuộc họp, sau mỗi khối tập trung, mỗi lần nghe điện thoại thì đứng lên.", "Thử hôm nay: bật “Tập vặt trong ngày” và làm 5 lượt, mỗi lượt chỉ một phút."]},
+  {"id": "co-lon-khi-nghi", "t": "Cơ lớn lên lúc nghỉ", "s": "Vì sao không nên tập cùng một nhóm cơ ngày nào cũng nặng", "c": "coral", "i": "target", "min": 4, "p": ["Buổi tập tạo ra kích thích, còn việc sửa chữa và mạnh lên diễn ra trong những giờ nghỉ sau đó. Nhóm cơ vừa tập nặng thường cần khoảng 48 giờ trước khi tập nặng lại, nhóm nhỏ như bụng, bắp chân hồi nhanh hơn.", "Vì vậy lịch hiệu quả thường xen kẽ: hôm nay chân, mai thân trên, hoặc toàn thân cách ngày. Ngày nghỉ của nhóm này có thể là ngày tập của nhóm khác.", "Dấu hiệu hồi phục chưa đủ: số lần lặp giảm so với lần trước, cơ còn ê nhiều, ngủ kém, nhịp tim lúc nghỉ cao hơn bình thường. Khi đó tập nhẹ hoặc đổi nhóm cơ.", "Thử hôm nay: mở HLV nhóm cơ ở Vận động, xem nhóm nào màu xanh và chọn bài cho nhóm đó."]},
+  {"id": "noi-chuyen-duoc", "t": "Chạy mà vẫn nói chuyện được", "s": "Phép thử đơn giản cho nhịp chạy nhẹ", "c": "coral", "i": "run", "min": 3, "p": ["Phần lớn quãng chạy của người tập phong trào nên ở mức nhẹ: vẫn nói được câu ngắn, thở hơi nhanh nhưng không hụt hơi. Đây là mức xây nền sức bền tốt và ít chấn thương.", "Nếu chỉ nói được từng từ, bạn đang chạy nhanh hơn mức nhẹ. Chậm lại, hoặc xen đi bộ, hoàn toàn không sao.", "Chạy nhanh vẫn có chỗ của nó, nhưng một hai buổi mỗi tuần là đủ. Phần còn lại chậm mà đều.", "Thử hôm nay: chạy một đoạn và thử đọc to một câu dài. Nói trọn được thì giữ nhịp, hụt hơi thì giảm tốc."]},
+  {"id": "buoc-chan", "t": "Mỗi ngày bao nhiêu bước là đủ?", "s": "Không nhất thiết 10.000, nhưng càng nhiều càng tốt đến một mức", "c": "mint", "i": "run", "min": 3, "p": ["Con số 10.000 bước ra đời từ một chiến dịch quảng cáo ở Nhật những năm 1960. Các nghiên cứu sau này cho thấy lợi ích cho sức khỏe tăng rõ khi đi từ rất ít lên vài nghìn bước, và tiếp tục tăng chậm dần tới khoảng 7.000–10.000 bước tùy độ tuổi.", "Nghĩa là nếu bạn đang đi 3.000 bước, lên 5.000 đã là bước tiến lớn. Không cần đạt ngay con số đẹp.", "Cách thêm bước dễ: đi bộ 10 phút sau bữa ăn, đi cầu thang, gọi điện vừa đi vừa nói, đỗ xe xa hơn một chút.", "Thử hôm nay: xem số bước trung bình tuần trước, đặt mục tiêu hôm nay hơn 1.000 bước."]},
+  {"id": "uong-nuoc", "t": "Uống nước bao nhiêu là đủ?", "s": "Nghe cơ thể và nhìn màu nước tiểu", "c": "sun", "i": "wave", "min": 3, "p": ["Nhu cầu nước khác nhau theo cân nặng, thời tiết, mức vận động. Không có một con số đúng cho tất cả, nhưng thức ăn và đồ uống hằng ngày cần bù đủ lượng mất đi.", "Dấu hiệu dễ theo dõi: nước tiểu vàng nhạt là ổn, vàng sẫm thường là cần uống thêm. Khát cũng là tín hiệu, đừng đợi đến khi rất khát.", "Trời nóng hoặc tập ra nhiều mồ hôi thì uống thêm trước, trong và sau buổi tập. Buổi tập dài, ra mồ hôi rất nhiều có thể cần bù thêm muối khoáng.", "Thử hôm nay: để một chai nước ngay trên bàn làm việc và uống vài ngụm mỗi lần đứng dậy."]},
+  {"id": "dam-moi-bua", "t": "Đạm trong mỗi bữa", "s": "Giúp no lâu và giữ cơ, nhất là khi tập sức mạnh", "c": "pink", "i": "bowl", "min": 4, "p": ["Chất đạm giúp cơ hồi phục sau tập và giúp no lâu hơn. Người tập sức mạnh thường được khuyên ăn khoảng 1,2–1,6 g đạm cho mỗi kg cân nặng mỗi ngày, chia đều các bữa.", "Ví dụ một người 60 kg cần khoảng 70–100 g đạm mỗi ngày. Một quả trứng có khoảng 6 g, 100 g ức gà khoảng 30 g, một hộp sữa chua khoảng 4–5 g, 100 g đậu phụ khoảng 8 g.", "Bữa sáng thường thiếu đạm nhất. Thêm trứng, sữa, đậu phụ hoặc thịt vào bữa sáng là cách dễ để đủ trong ngày.", "Người có bệnh thận hoặc đang theo chế độ ăn đặc biệt nên hỏi bác sĩ trước khi tăng đạm.", "Thử hôm nay: nhìn đĩa ăn mỗi bữa và hỏi “đạm ở đâu?”, mỗi bữa cần có ít nhất một món."]},
+  {"id": "dia-can-bang", "t": "Đĩa ăn cân bằng", "s": "Một nửa rau, một phần tư đạm, một phần tư tinh bột", "c": "pink", "i": "bowl", "min": 3, "p": ["Không cần cân đo từng gam. Một hình ảnh dễ nhớ: nửa đĩa là rau và trái cây, một phần tư là đạm như cá, thịt, trứng, đậu, một phần tư là tinh bột như cơm, bún, khoai, ưu tiên loại ít tinh chế.", "Bữa cơm Việt có lợi thế lớn: nhiều rau, canh, cá. Chỉ cần chú ý thêm rau và bớt nước chấm mặn, đồ chiên.", "Ăn rau trước, rồi đạm, cuối cùng mới đến cơm, giúp no sớm hơn và đường huyết lên chậm hơn.", "Thử hôm nay: chụp đĩa ăn bữa trưa và xem rau đã chiếm được một nửa chưa."]},
+  {"id": "duong-do-uong", "t": "Đường ẩn trong đồ uống", "s": "Một ly trà sữa có thể vượt lượng đường cả ngày", "c": "pink", "i": "fire", "min": 3, "p": ["Tổ chức Y tế Thế giới khuyên đường tự do dưới 10% năng lượng mỗi ngày, tốt hơn là dưới 5%, tức khoảng 25 g, chừng 6 thìa cà phê.", "Một ly trà sữa, nước ngọt hay cà phê sữa đá ngọt có thể chứa vài chục gam đường. Đường trong đồ uống không làm no, nên dễ uống nhiều mà không nhận ra.", "Không cần bỏ hẳn. Chọn size nhỏ, 30–50% đường, bớt topping, hoặc thay bằng trà không đường, nước lọc có chanh.", "Thử hôm nay: nếu mua đồ uống, gọi mức đường thấp hơn một bậc so với thường ngày."]},
+  {"id": "an-khuya", "t": "Ăn khuya và giấc ngủ", "s": "Bữa cuối nên xong trước giờ ngủ vài tiếng", "c": "pink", "i": "moon", "min": 3, "p": ["Ăn no sát giờ ngủ khiến dạ dày phải làm việc khi cơ thể muốn nghỉ, dễ ợ nóng và ngủ không sâu. Nhiều người thấy dễ chịu hơn khi bữa tối xong trước giờ ngủ khoảng 2–3 tiếng.", "Nếu đói lúc khuya, chọn món nhẹ: một hộp sữa chua, một quả chuối, ít hạt. Tránh đồ chiên, cay, nhiều dầu mỡ và đồ uống có cà phê, trà đặc.", "Hay ăn khuya vì chán hoặc căng thẳng? Thử uống cốc nước ấm, thở chậm vài phút, rồi xem còn đói không.", "Thử hôm nay: đặt một giờ “đóng bếp”, sau giờ đó chỉ uống nước hoặc trà thảo mộc."]},
+  {"id": "tho-hop", "t": "Thở hộp cho lúc căng thẳng", "s": "Bốn nhịp đều nhau, dùng được ở bất cứ đâu", "c": "mint", "i": "breath", "min": 3, "p": ["Thở hộp gồm bốn bước bằng nhau: hít vào 4 nhịp, giữ 4 nhịp, thở ra 4 nhịp, giữ 4 nhịp. Nhịp đều giúp chú ý có chỗ bám và hơi thở chậm lại.", "Dùng trước cuộc họp khó, trước khi thuyết trình, khi chờ kết quả, hoặc lúc nằm không ngủ được. Ba đến năm vòng đã thấy khác.", "Nếu giữ hơi thấy khó chịu, bỏ bước giữ và thở ra dài hơn hít vào, ví dụ hít 4 thở 6. Thở ra dài là phần giúp cơ thể dịu lại.", "Thử hôm nay: trước khi mở hộp thư công việc, thở hộp 4 vòng. Mục Hít thở trong app có hướng dẫn nhịp."]},
+  {"id": "goi-ten-cam-xuc", "t": "Gọi tên cảm xúc", "s": "Nói ra “mình đang lo” đã làm cảm xúc dịu đi một phần", "c": "mint", "i": "heart", "min": 3, "p": ["Nghiên cứu tâm lý cho thấy việc gọi tên cảm xúc bằng lời giúp giảm cường độ của nó. Cảm xúc mơ hồ thường to hơn cảm xúc đã được đặt tên.", "Thử cụ thể hơn chữ “stress”: lo, bực, thất vọng, tủi thân, sợ bị đánh giá, quá tải. Càng gọi đúng, càng biết mình cần gì.", "Câu mẫu: “Mình đang thấy … vì … Điều mình cần lúc này là …”. Viết ra hoặc nói thầm đều được.", "Thử hôm nay: mỗi lần mở app, ghi một từ cho cảm xúc hiện tại trong Nhật ký."]},
+  {"id": "gio-lo", "t": "Dành riêng một “giờ để lo”", "s": "Hẹn nỗi lo vào một khung giờ thay vì để nó theo cả ngày", "c": "mint", "i": "leaf", "min": 4, "p": ["Nỗi lo thích xuất hiện lúc không đúng chỗ: giữa giờ làm, lúc sắp ngủ. Một kỹ thuật được dùng trong liệu pháp nhận thức là hẹn nỗi lo vào một khung giờ cố định, khoảng 15 phút mỗi ngày.", "Khi nỗi lo đến ngoài giờ, ghi nhanh một dòng vào giấy và tự nhủ “để đến giờ lo”. Đến giờ, đọc lại danh sách: việc nào làm được thì ghi bước đầu tiên, việc nào ngoài tầm tay thì gạch đi.", "Nhiều nỗi lo đến giờ hẹn đã nhỏ lại. Đừng đặt giờ lo sát giờ ngủ.", "Thử hôm nay: chọn 15 phút buổi chiều làm giờ lo, và để sẵn một tờ giấy ghi nỗi lo trong ngày."]},
+  {"id": "ba-dieu-tot", "t": "Ba điều tốt trong ngày", "s": "Bài tập biết ơn đơn giản, nhỏ mà bền", "c": "pink", "i": "heart", "min": 3, "p": ["Bộ não có xu hướng nhớ điều xấu lâu hơn điều tốt. Ghi lại vài điều tốt mỗi tối giúp cân bằng lại sự chú ý, và nhiều nghiên cứu ghi nhận cải thiện tâm trạng khi làm đều.", "Điều tốt có thể rất nhỏ: bữa sáng ngon, đồng nghiệp giúp một tay, trời mát. Thêm một câu “vì sao điều đó xảy ra” làm bài tập sâu hơn.", "Đừng ép mình thấy biết ơn khi đang buồn. Ghi trung thực, kể cả khi hôm nay chỉ có một điều nhỏ.", "Thử hôm nay: trước khi ngủ, ghi ba điều tốt vào Nhật ký, mỗi điều một dòng."]},
+  {"id": "thien-5-phut", "t": "Thiền 5 phút cho người bận", "s": "Ngắn mà đều còn hơn dài mà bỏ", "c": "mint", "i": "leaf", "min": 3, "p": ["Thiền không đòi hỏi một tiếng mỗi ngày. Năm phút đều đặn đã giúp tập lại kỹ năng quan trọng: nhận ra tâm trí đi lang thang và nhẹ nhàng đưa nó về.", "Cách đơn giản: ngồi thẳng thoải mái, đặt hẹn giờ 5 phút, chú ý vào cảm giác hơi thở ở mũi hoặc bụng. Mỗi lần nhận ra mình đang nghĩ chuyện khác, quay về hơi thở. Quay về bao nhiêu lần cũng được, đó chính là bài tập.", "Gắn thiền vào một việc cố định giúp không quên: sau khi đánh răng buổi sáng, hoặc ngay khi ngồi vào bàn làm việc.", "Thử hôm nay: mở mục Thiền, chọn một bài 5 phút ngay sau bữa trưa."]},
+  {"id": "thien-nhien", "t": "Hai giờ mỗi tuần với thiên nhiên", "s": "Công viên, hàng cây, bờ hồ cũng tính", "c": "mint", "i": "leaf", "min": 3, "p": ["Một nghiên cứu lớn ở Anh ghi nhận người dành khoảng 120 phút mỗi tuần ở nơi có cây xanh, mặt nước thường báo cáo sức khỏe và tinh thần tốt hơn. Có thể chia thành nhiều lần ngắn.", "Không cần đi xa. Công viên gần nhà, đường nhiều cây, bờ hồ đều được. Đi bộ chậm, để ý tiếng chim, gió, màu lá giúp đầu óc nghỉ khỏi màn hình.", "Kết hợp với vận động càng tốt: đi bộ, chạy nhẹ, giãn cơ ngoài trời.", "Thử hôm nay: đi bộ 15 phút ở chỗ có cây gần nhất, không đeo tai nghe trong 5 phút đầu."]},
+  {"id": "khoi-tap-trung", "t": "Làm việc theo khối thời gian", "s": "25–50 phút tập trung, rồi nghỉ thật sự", "c": "lilac", "i": "target", "min": 3, "p": ["Đầu óc tập trung tốt hơn khi biết có điểm dừng. Kỹ thuật Pomodoro gợi ý 25 phút làm, 5 phút nghỉ; nhiều người quen rồi thì kéo dài lên 50 phút làm, 10 phút nghỉ.", "Trước mỗi khối, viết rõ một việc cụ thể: “viết xong phần mở đầu”, không phải “làm báo cáo”. Trong khối, tắt thông báo, điện thoại úp hoặc để phòng khác.", "Nghỉ thật sự nghĩa là rời màn hình: đứng dậy, uống nước, nhìn xa. Lướt mạng trong giờ nghỉ thường kéo dài và làm khó quay lại.", "Thử hôm nay: dùng đồng hồ Tập trung một khối 25 phút cho việc quan trọng nhất, bật nhạc tập trung nếu thích."]},
+  {"id": "on-ngat-quang", "t": "Ôn ngắt quãng để nhớ lâu", "s": "Ôn lại đúng lúc sắp quên", "c": "lilac", "i": "book", "min": 4, "p": ["Học dồn một buổi dài dễ thấy thuộc ngay lúc đó nhưng quên nhanh. Chia ra nhiều lần ôn cách nhau, ví dụ sau 1 ngày, 3 ngày, 1 tuần, 2 tuần, giúp nhớ lâu hơn hẳn với cùng tổng thời gian.", "Đây là nguyên lý của các ứng dụng thẻ ghi nhớ. Mỗi lần nhớ lại được, khoảng cách lần ôn sau dài ra; quên thì ôn sớm hơn.", "Hợp với từ vựng ngoại ngữ, công thức, thuật ngữ chuyên môn. Mỗi ngày 15–20 phút đều đặn tốt hơn hai tiếng cuối tuần.", "Thử hôm nay: chọn 10 thứ cần nhớ, ôn hôm nay, đặt nhắc ôn lại sau 1 ngày và 3 ngày."]},
+  {"id": "tu-kiem-tra", "t": "Tự kiểm tra thay vì đọc lại", "s": "Cố nhớ lại là cách học mạnh nhất", "c": "lilac", "i": "book", "min": 3, "p": ["Đọc lại bài nhiều lần tạo cảm giác quen, dễ nhầm là đã hiểu. Gấp sách lại và tự hỏi “mình nhớ được gì” khó hơn, nhưng chính sự cố gắng nhớ lại làm trí nhớ bền hơn.", "Cách làm: sau khi đọc một mục, viết ra những ý chính không nhìn sách, rồi mở ra đối chiếu. Hoặc tự đặt câu hỏi, giải bài tập, giảng lại cho người khác.", "Sai khi tự kiểm tra là có ích: chỗ sai cho biết cần ôn gì.", "Thử hôm nay: đọc xong một chương, gấp sách và viết 5 ý chính trong 3 phút."]},
+  {"id": "mot-viec", "t": "Một việc một lúc", "s": "Chuyển việc liên tục làm tốn sức hơn ta tưởng", "c": "lilac", "i": "target", "min": 3, "p": ["Khi đổi qua lại giữa nhiều việc, não mất thời gian để vào lại mạch. Mỗi lần xem tin nhắn giữa chừng có thể mất vài phút mới tập trung lại như cũ.", "Gom việc giống nhau làm một lúc: trả lời tin nhắn vào vài khung giờ, gọi điện liền một lượt, việc cần suy nghĩ sâu để vào lúc đầu óc tỉnh nhất.", "Viết việc chợt nhớ ra vào một tờ giấy thay vì làm ngay. Xong khối hiện tại mới xem lại.", "Thử hôm nay: chọn một giờ trong ngày, tắt thông báo và chỉ làm đúng một việc."]},
+  {"id": "doc-moi-ngay", "t": "Đọc sách 20 phút mỗi ngày", "s": "Khoảng 20 phút mỗi ngày đã đủ đọc hơn chục cuốn mỗi năm", "c": "lilac", "i": "book", "min": 3, "p": ["Người đọc trung bình đọc khoảng 200–250 chữ mỗi phút. Hai mươi phút mỗi ngày là hơn 4.000 chữ, tương đương một chương sách. Cộng lại cả năm là rất nhiều cuốn.", "Bí quyết là có giờ và chỗ cố định: trước khi ngủ, trên xe buýt, sau bữa trưa. Để sách ở chỗ dễ thấy, điện thoại ở chỗ khó với.", "Không bắt buộc đọc hết cuốn chán. Bỏ cuốn không hợp để dành thời gian cho cuốn hay hơn.", "Thử hôm nay: bật nhạc Đọc sách trong mục Đọc và học, đặt 25 phút và đọc đến khi nhạc tắt."]},
+  {"id": "nhac-khi-hoc", "t": "Nghe nhạc gì khi học?", "s": "Không lời, đều, nhỏ vừa đủ", "c": "lilac", "i": "wave", "min": 4, "p": ["Nhạc có lời, nhất là lời bằng ngôn ngữ mình hiểu, dễ tranh chỗ với việc đọc và viết, vì não xử lý ngôn ngữ ở cùng một nơi. Khi cần đọc hiểu hay ghi nhớ, nhạc không lời thường ít gây xao nhãng hơn.", "Âm thanh đều như mưa, quạt, tiếng ồn nâu hay hồng giúp che tiếng động bất chợt xung quanh, hợp với chỗ đông người.", "Sóng não hai tai (binaural) được nhiều người thích, nhưng bằng chứng khoa học còn chưa thống nhất. Hãy coi nó là một lựa chọn để thử, không phải phép màu. Cần đeo tai nghe thì mới có hiệu ứng.", "Âm lượng nên nhỏ, vừa đủ nghe. Mỗi người mỗi khác: có người làm tốt nhất trong im lặng.", "Thử hôm nay: thử hai cảnh khác nhau trong Nhạc tập trung, mỗi cảnh một khối 25 phút, xem cảnh nào giúp bạn làm được nhiều hơn."]},
+  {"id": "bat-dau-nho", "t": "Bắt đầu nhỏ đến mức không thể từ chối", "s": "Phiên bản 2 phút của thói quen mới", "c": "sun", "i": "bolt", "min": 3, "p": ["Thói quen mới hay thất bại vì bắt đầu quá to. Thay “chạy 5 km mỗi sáng” bằng “mang giày và bước ra cửa”, thay “đọc 30 trang” bằng “đọc một trang”.", "Phiên bản nhỏ giúp vượt qua lực cản ban đầu. Khi đã bắt đầu, làm thêm thường dễ hơn nhiều. Ngày mệt, làm đúng phiên bản nhỏ vẫn giữ được chuỗi.", "Trước hết hãy là người “ngày nào cũng làm”, rồi mới tính làm nhiều.", "Thử hôm nay: chọn một thói quen bạn muốn có và viết phiên bản chỉ mất 2 phút của nó."]},
+  {"id": "khi-thi", "t": "“Khi … thì …”: gắn thói quen vào việc sẵn có", "s": "Kế hoạch cụ thể giúp làm thật", "c": "sun", "i": "target", "min": 3, "p": ["Ý định chung chung như “sẽ tập nhiều hơn” dễ trôi đi. Các nghiên cứu về kế hoạch hành động cho thấy câu cụ thể dạng “Khi [tình huống], tôi sẽ [hành động]” giúp tăng khả năng làm thật.", "Gắn vào việc đã làm hằng ngày: “Khi pha cà phê sáng xong, tôi giãn cơ 2 phút”. “Khi ngồi vào bàn làm việc, tôi viết ra việc quan trọng nhất”.", "Nên có cả câu dự phòng: “Nếu trời mưa, tôi tập 15 phút trong nhà thay vì chạy”.", "Thử hôm nay: viết một câu “Khi … thì …” cho thói quen bạn đang xây, dán ở chỗ xảy ra tình huống đó."]},
+  {"id": "khong-bo-hai-lan", "t": "Đừng bỏ hai lần liền", "s": "Lỡ một ngày là chuyện thường, lỡ hai ngày dễ thành bỏ", "c": "sun", "i": "fire", "min": 3, "p": ["Ai cũng có ngày bận, ốm, mệt. Bỏ một buổi không làm mất tiến bộ. Điều đáng lo là chuỗi bỏ dài, khi thói quen dần biến mất.", "Nguyên tắc đơn giản: lỡ hôm nay thì ngày mai làm bằng được, dù chỉ phiên bản nhỏ nhất. Tập 5 phút vẫn hơn không tập.", "Đừng bù bằng cách gấp đôi hôm sau. Bù dồn dễ mệt, dễ chấn thương và làm thói quen nặng nề hơn. Lịch linh hoạt của app tự san đều phần bù.", "Thử hôm nay: nếu hôm qua lỡ, làm ngay phiên bản 10 phút trước khi ngày trôi qua."]},
+  {"id": "moi-truong", "t": "Sắp xếp môi trường thay vì gồng ý chí", "s": "Làm cho việc tốt dễ hơn, việc xấu khó hơn", "c": "sun", "i": "leaf", "min": 3, "p": ["Ý chí hao dần trong ngày. Người giữ thói quen tốt thường không mạnh mẽ hơn người khác, mà sắp xếp xung quanh để ít phải chống lại cám dỗ.", "Đặt thảm tập trải sẵn, giày chạy cạnh cửa, chai nước trên bàn, sách trên gối. Cất bánh kẹo vào tủ, đăng xuất mạng xã hội, để điện thoại ngoài phòng ngủ.", "Mỗi thay đổi chỉ bớt vài giây, nhưng vài giây đó quyết định ta có bắt đầu hay không.", "Thử hôm nay: chọn một thói quen tốt và làm nó dễ hơn đúng một bước, ví dụ chuẩn bị sẵn đồ tập cho sáng mai."]},
+  {"id": "buoi-sang", "t": "Mười phút đầu ngày", "s": "Một buổi sáng có chủ đích, không cần dậy lúc 5 giờ", "c": "sun", "i": "sun", "min": 3, "p": ["Buổi sáng tốt không cần dài hay dậy rất sớm. Mười phút đầu tiên không cầm điện thoại đã giúp ngày bắt đầu theo ý mình thay vì theo tin nhắn.", "Một gợi ý: uống một cốc nước, mở rèm hoặc ra ngoài lấy ánh sáng, vươn vai vài động tác, và viết ra một việc quan trọng nhất trong ngày.", "Ánh sáng buổi sáng còn giúp đồng hồ sinh học đúng nhịp, tối dễ ngủ hơn.", "Thử hôm nay: đặt điện thoại xa giường, sáng mai làm đủ bốn việc trên trước khi mở máy."]},
+  {"id": "tu-te-voi-minh", "t": "Tử tế với chính mình", "s": "Tự trách nặng nề không giúp ta làm tốt hơn", "c": "pink", "i": "heart", "min": 3, "p": ["Nhiều người nghĩ phải nghiêm khắc với bản thân mới tiến bộ. Nghiên cứu về lòng trắc ẩn với bản thân cho thấy điều ngược lại: người đối xử tử tế với mình khi vấp ngã thường dễ đứng dậy và thử lại hơn.", "Tử tế không phải là bao biện. Vẫn nhận ra lỗi, vẫn rút kinh nghiệm, nhưng nói với mình như nói với một người bạn thân đang gặp khó.", "Câu thử: “Chuyện này khó thật. Ai ở hoàn cảnh này cũng thấy vậy. Mình sẽ làm gì nhỏ nhất để tốt hơn?”", "Thử hôm nay: lần tới khi tự trách, dừng lại và viết lại câu đó như đang nói với bạn thân."]}
+);
+QUOTES.push(
+  ["Nước chảy đá mòn.", "Tục ngữ Việt Nam"],
+  ["Có chí thì nên.", "Tục ngữ Việt Nam"],
+  ["Năng nhặt chặt bị.", "Tục ngữ Việt Nam"],
+  ["Trăm hay không bằng tay quen.", "Tục ngữ Việt Nam"],
+  ["Lửa thử vàng, gian nan thử sức.", "Tục ngữ Việt Nam"],
+  ["Ăn kỹ no lâu, cày sâu tốt lúa.", "Tục ngữ Việt Nam"],
+  ["Một nụ cười bằng mười thang thuốc bổ.", "Tục ngữ Việt Nam"],
+  ["Gần mực thì đen, gần đèn thì rạng.", "Tục ngữ Việt Nam"],
+  ["Học ăn, học nói, học gói, học mở.", "Tục ngữ Việt Nam"],
+  ["Siêng làm thì có, siêng học thì hay.", "Tục ngữ Việt Nam"],
+  ["Ăn quả nhớ kẻ trồng cây.", "Tục ngữ Việt Nam"],
+  ["Không thầy đố mày làm nên.", "Tục ngữ Việt Nam"],
+  ["Ai ơi bưng bát cơm đầy, dẻo thơm một hạt, đắng cay muôn phần.", "Ca dao Việt Nam"],
+  ["Muốn sang thì bắc cầu kiều, muốn con hay chữ thì yêu lấy thầy.", "Ca dao Việt Nam"],
+  ["Người sống đống vàng.", "Tục ngữ Việt Nam"],
+  ["Biết thì thưa thốt, không biết thì dựa cột mà nghe.", "Tục ngữ Việt Nam"],
+  ["Ngã bảy lần, đứng dậy tám lần.", "Tục ngữ Nhật Bản (七転び八起き)"],
+  ["Kiên trì chính là sức mạnh.", "Tục ngữ Nhật Bản (継続は力なり)"],
+  ["Ngồi trên đá ba năm, đá cũng ấm.", "Tục ngữ Nhật Bản (石の上にも三年)"],
+  ["Bụi gom lại cũng thành núi.", "Tục ngữ Nhật Bản (塵も積もれば山となる)"],
+  ["Vội thì hãy đi đường vòng.", "Tục ngữ Nhật Bản (急がば回れ)"],
+  ["Ăn tám phần no, khỏi cần thầy thuốc.", "Tục ngữ Nhật Bản (腹八分に医者いらず)"],
+  ["Dậy sớm được lợi ba đồng.", "Tục ngữ Nhật Bản (早起きは三文の徳)"],
+  ["Đừng quên tâm thế lúc mới bắt đầu.", "Zeami, nghệ nhân kịch Nō (初心忘るべからず)"],
+  ["Mỗi lần gặp gỡ chỉ có một lần trong đời.", "Tinh thần trà đạo Nhật Bản (一期一会)"],
+  ["Hôm nay thắng chính mình của hôm qua.", "Miyamoto Musashi, Ngũ Luân Thư"],
+  ["Nghìn ngày rèn gọi là luyện, vạn ngày rèn gọi là tôi.", "Miyamoto Musashi, Ngũ Luân Thư"],
+  ["Cây lớn một ôm mọc lên từ mầm nhỏ. Đài cao chín tầng khởi từ một sọt đất.", "Lão Tử, Đạo Đức Kinh"],
+  ["Việc khó trong thiên hạ phải làm từ chỗ dễ, việc lớn phải làm từ chỗ nhỏ.", "Lão Tử, Đạo Đức Kinh"],
+  ["Trong thiên hạ không gì mềm yếu bằng nước, mà phá được cái cứng mạnh thì không gì hơn nước.", "Lão Tử, Đạo Đức Kinh"],
+  ["Biết thì nói là biết, không biết thì nói là không biết, thế mới thật là biết.", "Khổng Tử, Luận Ngữ"],
+  ["Ôn cái cũ mà biết cái mới, có thể làm thầy được.", "Khổng Tử, Luận Ngữ"],
+  ["Học mà không nghĩ thì mờ mịt, nghĩ mà không học thì nguy.", "Khổng Tử, Luận Ngữ"],
+  ["Ba người cùng đi, ắt có người làm thầy ta.", "Khổng Tử, Luận Ngữ"],
+  ["Có lỗi mà không sửa, đó mới thật là lỗi.", "Khổng Tử, Luận Ngữ"],
+  ["Thấy người hiền thì nghĩ cách bằng họ, thấy người không hiền thì tự xét lại mình.", "Khổng Tử, Luận Ngữ"],
+  ["Muốn nhanh thì không tới.", "Khổng Tử, Luận Ngữ (dục tốc bất đạt)"],
+  ["Biết người biết ta, trăm trận không nguy.", "Tôn Tử binh pháp"],
+  ["Thắng nghìn quân ngoài trận không bằng tự thắng mình. Tự thắng mình mới là chiến thắng cao nhất.", "Theo Kinh Pháp Cú"],
+  ["Không bệnh là lợi lớn nhất, biết đủ là giàu nhất.", "Theo Kinh Pháp Cú"],
+  ["Như tảng đá vững không lay trước gió, người trí không dao động trước khen chê.", "Theo Kinh Pháp Cú"],
+  ["Cái cản đường hành động lại thúc đẩy hành động. Cái chắn lối trở thành lối đi.", "Marcus Aurelius, Suy tưởng"],
+  ["Tâm hồn nhuốm màu những suy nghĩ của nó.", "Marcus Aurelius, Suy tưởng"],
+  ["Sáng sớm ngại dậy, hãy nhắc mình: ta dậy để làm công việc của một con người.", "Marcus Aurelius, Suy tưởng"],
+  ["Không phải ta có ít thời gian, mà là ta phí nhiều thời gian.", "Seneca, Về sự ngắn ngủi của đời người"],
+  ["Ở khắp mọi nơi tức là chẳng ở đâu cả.", "Seneca, Thư gửi Lucilius"],
+  ["Hãy nắm lấy từng giờ.", "Seneca, Thư gửi Lucilius"],
+  ["Trước hết hãy nói với mình bạn muốn là người thế nào, rồi làm những gì cần làm.", "Epictetus, Đàm luận"],
+  ["Cuộc đời không được tự xem xét thì không đáng sống.", "Socrates, theo Plato"],
+  ["Không ai tắm hai lần trên cùng một dòng sông.", "Heraclitus"],
+  ["Ngủ sớm, dậy sớm, làm người khỏe mạnh, giàu có và khôn ngoan.", "Benjamin Franklin, Niên lịch Richard nghèo"],
+  ["Một lạng phòng ngừa đáng giá một cân chữa trị.", "Benjamin Franklin"],
+  ["Bắt đầu nhỏ, nhưng bắt đầu hôm nay.", "Nhịp 21"],
+  ["Cơ lớn lên lúc nghỉ, không phải lúc tập.", "Nhịp 21"],
+  ["Lỡ một ngày không sao. Đừng lỡ hai ngày liền.", "Nhịp 21"],
+  ["Chạy chậm hôm nay để còn chạy được nhiều năm nữa.", "Nhịp 21"],
+  ["Đọc một trang vẫn là đọc.", "Nhịp 21"],
+  ["Điện thoại xa giường, giấc ngủ gần hơn.", "Nhịp 21"],
+  ["Nghỉ đúng lúc cũng là một phần của tập luyện.", "Nhịp 21"],
+  ["Việc khó nhất thường chỉ là năm phút đầu.", "Nhịp 21"],
+  ["Làm cho việc tốt dễ hơn một chút, mỗi ngày.", "Nhịp 21"],
+  ["Hôm nay mệt thì làm bản ngắn. Bản ngắn vẫn tính.", "Nhịp 21"],
+  ["Một hơi thở chậm là một lần quay về.", "Nhịp 21"],
+  ["Sức khỏe không phải đích đến, mà là cách bạn đi mỗi ngày.", "Nhịp 21"]
+);
+function artToday(){
+  const v = V3(), t = todayStr(), n = ARTS.length;
+  const k0 = v.artDay && v.artDay.d === t && ARTS.find(x => x.id === v.artDay.id); if(k0) return k0;
+  const st = (dayOfYear() * 7 + new Date().getFullYear()) % n; let a = null;
+  for(let k = 0; k < n; k++){ const c = ARTS[(st + k) % n]; if(!artRead(c.id)){ a = c; break; } }
+  a = a || ARTS[st]; v.artDay = {d:t, id:a.id}; return a;
+}
+function artTodayHtml(){
+  const a = artToday(), rd = artRead(a.id);
+  return '<button class="dart ' + a.c + '" data-act="art-open" data-id="' + a.id + '"><span class="dart-i">' + il(a.i) + '</span><span class="dart-t"><p class="dart-k">Bài viết hôm nay · ' + a.min + ' phút</p><b>' + esc(a.t) + '</b><span>' + esc(a.s) + '</span><em>' + (rd ? 'Đã đọc ✓ · đọc lại' : 'Đọc ngay ›') + '</em></span></button>';
+}
+/* đoạn “Thử hôm nay” nổi bật trong bài */
+const _openArt34 = openArt;
+openArt = function(id){ _openArt34(id); try{ const b = $('#sheet .art-b'); if(!b) return; const ps = b.querySelectorAll('p'), l = ps[ps.length - 1]; if(l && /^Thử hôm nay:/.test(l.textContent)) l.className = 'art-try'; }catch(e){} };
+const _rhn34d = RENDER['hom-nay'];
+RENDER['hom-nay'] = function(){
+  _rhn34d();
+  try{ const el = $('#v-hom-nay'), q = el.querySelector('.qcard'); if(q && !el.querySelector('.dart')){ const d = document.createElement('div'); d.innerHTML = artTodayHtml(); q.after(d.firstChild); } }catch(e){ console.error(e); }
+};
+
+/* v3.4: ghi công nguồn mở */
+const _openSettings34 = openSettings;
+openSettings = function(){
+  _openSettings34();
+  try{ const ds = [...document.querySelectorAll('#sheet details.plan')].find(x => /Giới thiệu bản/.test(x.textContent)); const bk = ds && ds.querySelector('.bk');
+    if(bk){ const q = document.createElement('p'); q.style.marginTop = '6px'; q.textContent = 'Bản 3.4 (thêm): OpenTracks (tự tạm dừng khi đứng yên, khôi phục buổi chạy khi app bị tắt, nối quãng mất GPS), openGym và wger (chạm vào nhóm cơ trên bản đồ để xem bài, độ hồi phục từng nhóm cơ), Headspace UI clone (thẻ nhạc tập trung, thanh đang phát). Danh sách tập podcast lấy từ Apple Podcasts, file âm thanh phát thẳng từ máy chủ của chương trình.'; bk.appendChild(q); } }catch(e){}
+};
 (function v31boot(){
   try{
     if(S.profile && !V3().eq31){ V3().eq31 = 1; S.profile.eq = {db:1, bar:1, rope:1, home:1}; persist(); setTimeout(() => toast('Đã đặt dụng cụ ở nhà: tạ 5 kg, xà đơn, dây nhảy và đồ có sẵn. Đổi ở Vận động › Bài tập.'), 1200); }
     applyStyle(); try{ Anim.recolor(); }catch(e){} hsHeader(); if(S.profile){ renderAll(); hsBannerPaint(); }
   }catch(e){ console.error(e); }
 })();
+
+</script>
+<script>
+/* ===================== Nhịp 21 bản 3.5 =====================
+   - Sửa lỗi giao diện (xem v35.css)
+   - Chạy GPS: giữ màn hình sáng chắc hơn (thêm cách dự phòng cho iPhone), báo khi máy có thể tự khóa, trang “Kiểm tra trước khi chạy”
+   - Bản đồ thật cho tuyến chạy (OpenStreetMap, kiểu OpenTracks), có hình vẽ dự phòng khi không có mạng
+   - Tiến bộ từng bài ngay trong chi tiết động tác (kiểu wger: buổi gần nhất, tốt nhất, biểu đồ), gộp Sổ tập và lộ trình Từ yếu tới mạnh */
+
+try{ HS_BANNERS.unshift(['Mới 3.5: tuyến chạy hiện trên bản đồ thật', 'van-dong', 'thong-ke'], ['Mới 3.5: xem tiến bộ từng bài ngay trong chi tiết động tác', 'van-dong', 'bai-tap'], ['Mới 3.5: kiểm tra trước khi chạy bỏ túi để GPS không bị ngắt', 'van-dong', 'thong-ke']); }catch(e){}
+
+/* ---------- 1. Giữ màn hình sáng khi chạy ----------
+   iPhone chỉ ghi GPS cho trang web khi màn hình còn bật. App xin “giữ màn hình sáng” (Wake Lock);
+   iPhone đời cũ hoặc bản iOS chưa hỗ trợ trong app ở màn hình chính thì thêm cách dự phòng:
+   phát một video đen 1 giây lặp lại, không tiếng, không hiện ra (cách của thư viện NoSleep). */
+const NS35 = {v:null, ok:null};
+const NS35_MP4 = 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAANCbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAD6AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAmx0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAD6AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAEAAAABAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAA+gAAAAAAABAAAAAAHkbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAABAABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABj21pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAU9zdGJsAAAAt3N0c2QAAAAAAAAAAQAAAKdhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAEAAQABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALWF2Y0MBQsAe/+EAFmdCwB7aEJsBEAAAAwAQAAADAEDxYuoBAARozjyAAAAAEHBhc3AAAAABAAAAAQAAABRidHJ0AAAAAAAABdgAAAXYAAAAGHN0dHMAAAAAAAAAAQAAAAgAACAAAAAAFHN0c3MAAAAAAAAAAQAAAAEAAAAcc3RzYwAAAAAAAAABAAAAAQAAAAgAAAABAAAANHN0c3oAAAAAAAAAAAAAAAgAAAKfAAAACwAAAAsAAAALAAAACwAAAAsAAAALAAAACwAAABRzdGNvAAAAAAAAAAEAAANyAAAAYnVkdGEAAABabWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAbWRpcmFwcGwAAAAAAAAAAAAAAAAtaWxzdAAAACWpdG9vAAAAHWRhdGEAAAABAAAAAExhdmY2MC4xNi4xMDAAAAAIZnJlZQAAAvRtZGF0AAACfAYF//943EXpvebZSLeWLNgg2SPu73gyNjQgLSBjb3JlIDE2NCByMzEwOCAzMWUxOWY5IC0gSC4yNjQvTVBFRy00IEFWQyBjb2RlYyAtIENvcHlsZWZ0IDIwMDMtMjAyMyAtIGh0dHA6Ly93d3cudmlkZW9sYW4ub3JnL3gyNjQuaHRtbCAtIG9wdGlvbnM6IGNhYmFjPTAgcmVmPTEgZGVibG9jaz0xOi0zOi0zIGFuYWx5c2U9MHgxOjB4MSBtZT1oZXggc3VibWU9MiBwc3k9MSBwc3lfcmQ9Mi4wMDowLjcwIG1peGVkX3JlZj0wIG1lX3JhbmdlPTE2IGNocm9tYV9tZT0xIHRyZWxsaXM9MCA4eDhkY3Q9MCBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0wIHRocmVhZHM9MiBsb29rYWhlYWRfdGhyZWFkcz0xIHNsaWNlZF90aHJlYWRzPTAgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgc3RpdGNoYWJsZT0xIGNvbnN0cmFpbmVkX2ludHJhPTAgYmZyYW1lcz0wIHdlaWdodHA9MCBrZXlpbnQ9MjUwIGtleWludF9taW49MiBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmNfbG9va2FoZWFkPTEwIHJjPWNyZiBtYnRyZWU9MSBjcmY9MjMuMCBxY29tcD0wLjYwIHFwbWluPTAgcXBtYXg9NjkgcXBzdGVwPTQgaXBfcmF0aW89MS40MCBhcT0xOjEuMjAAgAAAABtliIQGs5///w9FAAFXnycnJ1111111111114AAAAAHQZogGs5wjAAAAAdBmkAaznCMAAAAB0GaYBrOcIwAAAAHQZqAGs5wjAAAAAdBmqAaznCMAAAAB0GawBrOcIwAAAAHQZrgGM5wjA==';
+function ns35El(){
+  if(NS35.v) return NS35.v;
+  const v = document.createElement('video');
+  v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('muted', ''); v.muted = true; v.loop = true; v.setAttribute('aria-hidden', 'true'); v.disableRemotePlayback = true;
+  v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';
+  v.src = NS35_MP4; document.body.appendChild(v); NS35.v = v; return v;
+}
+function ns35On(){ try{ const v = ns35El(); const p = v.play(); if(p && p.then) p.then(() => { NS35.ok = true; }).catch(() => { NS35.ok = false; }); }catch(e){ NS35.ok = false; } }
+function ns35Off(){ try{ if(NS35.v) NS35.v.pause(); }catch(e){} }
+const _wake35 = wake;
+wake = function(on){
+  /* video phải bật ngay trong lúc chạm (trước mọi await) thì iPhone mới cho phát */
+  try{ if(on && RN.on && !RN.done) ns35On(); else if(!on) ns35Off(); }catch(e){}
+  return _wake35(on);
+};
+/* dòng trạng thái trong màn hình chạy */
+function rn35Status(){
+  if(RN.mode !== 'gps') return '';
+  const wl = !!(typeof WL !== 'undefined' && WL), vd = NS35.ok === true;
+  if(wl || vd) return '<p class="rn-ok">Màn hình đang được giữ sáng' + (wl ? '' : ' (cách dự phòng)') + '. Bỏ túi: bấm Khóa chạm, đừng bấm nút nguồn.</p>';
+  return '<p class="rn-ok warn">Máy chưa cho app giữ màn hình sáng: iPhone có thể tự khóa và dừng GPS. Vào Cài đặt › Màn hình & Độ sáng › Tự động khóa › Không bao giờ trong lúc chạy, và tắt Chế độ nguồn điện thấp.</p>';
+}
+const _paintRunner35 = paintRunner;
+paintRunner = function(){
+  _paintRunner35();
+  try{ if(!RN.on) return; let s = $('#rn35'); const n = $('#rnNote'); if(!n) return; if(!s){ s = document.createElement('div'); s.id = 'rn35'; n.after(s); } const h = rn35Status(); if(s.dataset.h !== h){ s.innerHTML = h; s.dataset.h = h; } }catch(e){}
+};
+/* màn hình bật lại sau khi bị khóa: bật lại video dự phòng */
+document.addEventListener('visibilitychange', () => { try{ if(!document.hidden && RN.on && !RN.done) ns35On(); }catch(e){} });
+
+/* trang kiểm tra trước khi chạy bỏ túi */
+async function gps35Check(){
+  let perm = 'unknown';
+  try{ if(navigator.permissions && navigator.permissions.query){ const r = await navigator.permissions.query({name:'geolocation'}); perm = r.state; } }catch(e){}
+  const standalone = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+  const wl = !!navigator.wakeLock;
+  const row = (ok, t, d) => '<li><i class="' + (ok === false ? 'no' : '') + '">' + (ok === false ? '!' : ok === true ? '✓' : 'i') + '</i><span><b>' + t + '</b>' + d + '</span></li>';
+  const body = '<p class="muted">iPhone chỉ cho trang web (kể cả app cài từ Safari như Nhịp 21) lấy GPS khi <b>màn hình còn bật</b>. Bấm nút nguồn hoặc để máy tự khóa là GPS dừng. Vì vậy app giữ màn hình sáng và có <b>Khóa chạm</b>: màn hình đen hẳn, chạm trong túi không có tác dụng, GPS vẫn ghi.</p>' +
+    '<ul class="gps-ck">' +
+    row(wl ? true : null, 'Giữ màn hình sáng', wl ? 'Máy này cho app giữ màn hình sáng khi đang chạy. App bật thêm cách dự phòng cho chắc.' : 'Máy chưa có tính năng giữ màn hình sáng cho trang web. App dùng cách dự phòng; để chắc chắn, đặt Cài đặt › Màn hình & Độ sáng › Tự động khóa › <b>Không bao giờ</b> trước khi chạy (chạy xong đổi lại).') +
+    row(standalone ? true : null, 'Mở từ biểu tượng trên màn hình chính', standalone ? 'Đang chạy như app.' : 'Đang mở trong tab Safari. Nên mở bằng biểu tượng Nhịp 21 trên màn hình chính để không lỡ tay đóng tab.') +
+    row(perm === 'granted' ? true : perm === 'denied' ? false : null, 'Quyền vị trí', perm === 'granted' ? 'Đã cho phép.' : perm === 'denied' ? 'Đang bị chặn. Vào Cài đặt › Quyền riêng tư & Bảo mật › Dịch vụ định vị › bật, rồi cho Safari / Nhịp 21 dùng vị trí “Khi dùng app”, chọn <b>Vị trí chính xác</b>.' : 'App sẽ hỏi khi bấm bắt đầu. Chọn “Cho phép” và bật Vị trí chính xác.') +
+    row(null, 'Tắt Chế độ nguồn điện thấp', 'Chế độ này ép màn hình tự khóa sau 30 giây và làm GPS cập nhật thưa hơn.') +
+    row(null, 'Lúc chạy', 'Bấm <b>Khóa chạm</b> (hoặc để app tự khóa sau 10 giây) rồi bỏ túi. Mở: giữ vòng tròn 1,5 giây. Màn đen trên iPhone màn OLED gần như không tốn pin; pin tốn chủ yếu do GPS, khoảng 8–15% mỗi giờ.') +
+    row(false, 'Nếu lỡ khóa máy', 'Trong lúc tắt màn hình app không nhận vị trí. Mở lại thì thời gian vẫn tính đủ, quãng bị mất được nối thẳng từ điểm cũ tới điểm mới (chạy vòng thì quãng nối ngắn hơn thật). Chạy xong bạn sửa được số km.') +
+    row(null, 'Muốn tắt hẳn màn hình', 'Ghi bằng đồng hồ có GPS (Huawei, Apple Watch) hoặc app Sức khỏe / Strava, xuất file GPX rồi bấm <b>Nhập file GPX</b> ở trang Thống kê: buổi chạy có đủ bản đồ, km, độ cao.') +
+    '</ul><div class="btn-row"><button class="btn primary" data-act="gx-start" data-k="run">Bắt đầu chạy</button><button class="btn ghost" data-act="sheet-close">Đóng</button></div>';
+  openSheet('Chạy bỏ túi: kiểm tra trước', body);
+}
+ACT['gps35'] = () => { gps35Check(); };
+
+/* ---------- 2. Bản đồ thật cho tuyến chạy ---------- */
+function osm35XY(lat, lon, z){ const n = 256 * Math.pow(2, z), s = Math.sin(lat * Math.PI / 180); return [(lon + 180) / 360 * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n]; }
+function osm35Html(pts, marks, fb){
+  try{
+    if(!pts || pts.length < 2 || V3().mapOff || (navigator.onLine === false)) return fb;
+    const W = 340, H = 230, PAD = 24, EX = 180; /* EX: phủ thêm hai bên cho màn hình rộng */
+    const la = pts.map(p => p[0]), lo = pts.map(p => p[1]), mla = Math.min(...la), Mla = Math.max(...la), mlo = Math.min(...lo), Mlo = Math.max(...lo);
+    let z = 17; for(; z > 3; z--){ const a = osm35XY(Mla, mlo, z), b = osm35XY(mla, Mlo, z); if(b[0] - a[0] <= W - 2 * PAD && b[1] - a[1] <= H - 2 * PAD) break; }
+    const a = osm35XY(Mla, mlo, z), b = osm35XY(mla, Mlo, z), cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2;
+    const x0 = cx - W / 2 - EX, y0 = cy - H / 2, TW = W + 2 * EX, N = Math.pow(2, z);
+    let tiles = '';
+    for(let tx = Math.floor(x0 / 256); tx <= Math.floor((x0 + TW) / 256); tx++) for(let ty = Math.floor(y0 / 256); ty <= Math.floor((y0 + H) / 256); ty++){
+      if(ty < 0 || ty >= N) continue; const wx = ((tx % N) + N) % N;
+      tiles += '<img alt="" draggable="false" src="https://tile.openstreetmap.org/' + z + '/' + wx + '/' + ty + '.png" style="left:' + Math.round(tx * 256 - x0) + 'px;top:' + Math.round(ty * 256 - y0) + 'px" onerror="osm35Err(this)">';
+    }
+    const step = Math.max(1, Math.ceil(pts.length / 900)), P = [];
+    pts.forEach((p, i) => { if(i % step === 0 || i === pts.length - 1){ const q = osm35XY(p[0], p[1], z); P.push([q[0] - x0, q[1] - y0]); } });
+    /* mốc km */
+    let km = '', acc = 0, next = 1000;
+    for(let i = 1; i < pts.length && next <= 60000; i++){ acc += hav(pts[i - 1], pts[i]); if(acc >= next){ const q = osm35XY(pts[i][0], pts[i][1], z); km += '<g transform="translate(' + (q[0] - x0).toFixed(1) + ',' + (q[1] - y0).toFixed(1) + ')"><circle r="8" fill="#fff" stroke="#1D4ED8" stroke-width="2"/><text y="3.5" text-anchor="middle" font-size="9" font-weight="800" fill="#1D4ED8">' + (next / 1000) + '</text></g>'; next += 1000; } }
+    const mk = (marks || []).map(m => { const q = osm35XY(m[0], m[1], z); return '<circle cx="' + (q[0] - x0).toFixed(1) + '" cy="' + (q[1] - y0).toFixed(1) + '" r="5" fill="#F59E0B" stroke="#fff" stroke-width="2"/>'; }).join('');
+    const line = P.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
+    const s = P[0], e = P[P.length - 1];
+    const svg = '<svg viewBox="0 0 ' + TW + ' ' + H + '" style="width:' + TW + 'px;height:' + H + 'px"><polyline points="' + line + '" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/><polyline points="' + line + '" fill="none" stroke="#E8590C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>' + km + mk +
+      '<circle cx="' + s[0].toFixed(1) + '" cy="' + s[1].toFixed(1) + '" r="6.5" fill="#16A34A" stroke="#fff" stroke-width="2.5"/><circle cx="' + e[0].toFixed(1) + '" cy="' + e[1].toFixed(1) + '" r="6.5" fill="#DC2626" stroke="#fff" stroke-width="2.5"/></svg>';
+    return '<div class="osm35w"><div class="osm" style="height:' + H + 'px"><div style="position:absolute;top:0;left:calc(50% - ' + (W / 2 + EX) + 'px);width:' + TW + 'px;height:' + H + 'px">' + tiles + svg + '</div><span class="osm-k"><span>● Bắt đầu</span><span style="color:#DC2626">● Kết thúc</span></span><span class="osm-c">© OpenStreetMap</span></div>' +
+      '<div class="osm-fb" hidden>' + fb + '</div><p class="small muted" style="margin-top:4px">Bản đồ OpenStreetMap, cần mạng. <button class="linkish small" data-act="osm35-off">Dùng hình vẽ thay bản đồ</button></p></div>';
+  }catch(e){ return fb; }
+}
+function osm35Err(img){
+  try{ const w = img.closest('.osm35w'); if(!w || w.dataset.err) return; w.dataset.err = '1'; const fb = w.querySelector('.osm-fb'); if(fb){ w.innerHTML = fb.innerHTML; } }catch(e){}
+}
+ACT['osm35-off'] = () => { V3().mapOff = true; persist(); document.querySelectorAll('.osm35w').forEach(w => { const fb = w.querySelector('.osm-fb'); if(fb) w.innerHTML = fb.innerHTML; }); toast('Đã dùng hình vẽ thay bản đồ. Bật lại ở Vận động › Thống kê.'); };
+ACT['osm35-on'] = () => { V3().mapOff = false; persist(); toast('Đã bật bản đồ cho tuyến chạy.'); rerender(); };
+if(typeof routeSvg3 === 'function'){ const _rs3 = routeSvg3; routeSvg3 = function(pts, marks){ const fb = _rs3(pts, marks); return fb ? osm35Html(pts, marks, fb) : fb; }; }
+if(typeof routeSvg === 'function'){ const _rs = routeSvg; routeSvg = function(pts){ const fb = _rs(pts); return fb ? osm35Html(pts, [], fb) : fb; }; }
+
+/* nút “Kiểm tra trước khi chạy” và bật/tắt bản đồ ở trang Thống kê */
+const _rvd35 = RENDER['van-dong'];
+RENDER['van-dong'] = function(){
+  _rvd35();
+  try{
+    const el = $('#v-van-dong'), seg = UI.seg['van-dong'];
+    if(seg === 'thong-ke'){
+      const gx = el.querySelector('.gx');
+      if(gx && !el.querySelector('#gps35b')){ const d = document.createElement('div'); d.className = 'btn-row'; d.id = 'gps35b'; d.style.marginTop = '10px';
+        d.innerHTML = '<button class="btn small primary" data-act="gps35">Chạy bỏ túi: kiểm tra trước</button>' + (V3().mapOff ? '<button class="btn small ghost" data-act="osm35-on">Bật bản đồ tuyến chạy</button>' : ''); gx.after(d); }
+    }
+  }catch(e){ console.error(e); }
+};
+
+/* ---------- 3. Tiến bộ từng bài trong chi tiết động tác ---------- */
+function xp35Data(id){
+  const R = [], t = (typeof lxType === 'function') ? lxType(id) : 'bw';
+  try{ LF().ses.forEach(s => (s.ex || []).forEach(e => { if(e.ex !== id) return; const sets = (e.sets || []).filter(z => z.done !== false && (z.r || z.w)); if(!sets.length) return;
+    const w = sets.some(z => (z.w || 0) > 0);
+    R.push({d:s.d, t:s.t || 0, src:'Sổ tập', sets, w, sec:t === 't', v:w ? Math.max(...sets.map(z => e1rm(z.w || 0, z.r || 0))) : Math.max(...sets.map(z => z.r || 0))}); })); }catch(e){}
+  try{ const C = CL(); Object.keys(CALI).forEach(k => { const st = C[k]; if(!st || !st.log) return; st.log.forEach(g => { const s = CALI[k].steps[g.lv]; if(!s || s[0] !== id || !(g.r || []).length) return;
+    R.push({d:g.d, t:0, src:'Lộ trình', sets:g.r.map(r => ({r})), w:false, sec:s[3] === 's', v:Math.max(...g.r)}); }); }); }catch(e){}
+  R.sort((a, b) => (a.d || '').localeCompare(b.d || '') || a.t - b.t);
+  return R;
+}
+function xp35Fmt(h, v){ return h.w ? fmtKg(v) + ' kg' : v + (h.sec ? ' giây' : ' lần'); }
+function xp35Html(id){
+  const R = xp35Data(id);
+  if(!R.length) return '<section class="sec xp35"><div class="sec-h"><h2>Tiến bộ của bạn</h2></div><p class="empty">Chưa có lần ghi nào với bài này. Ghi số lần ở <b>Sổ tập ở nhà</b> hoặc lộ trình <b>Từ yếu tới mạnh</b> (Vận động › Sức mạnh), app sẽ vẽ tiến bộ ở đây.</p></section>';
+  const last = R[R.length - 1], w = R.some(h => h.w), best = R.reduce((m, h) => h.v > m.v ? h : m, R[0]);
+  const first = R[0], diff = last.v - first.v;
+  const pts = R.slice(-12), mx = Math.max(1, ...pts.map(h => h.v));
+  const setsTxt = h => h.sets.map(z => (z.w ? fmtKg(z.w) + '×' : '') + (z.r || 0)).join(', ') + (h.sec ? ' giây' : '');
+  return '<section class="sec xp35"><div class="sec-h"><h2>Tiến bộ của bạn</h2><span class="aside">' + R.length + ' buổi đã ghi</span></div>' +
+    '<div class="xp-tiles"><div><b>' + viDate(last.d) + '</b><span>lần gần nhất</span></div><div><b>' + xp35Fmt(best, best.v) + '</b><span>' + (best.w ? '1RM ước tính tốt nhất' : 'hiệp tốt nhất') + '</span></div><div><b>' + (R.length > 1 ? (diff >= 0 ? '+' : '') + (best.w ? fmtKg(diff) + ' kg' : diff) : '–') + '</b><span>so với lần đầu</span></div></div>' +
+    (pts.length > 1 ? '<div class="xp-ch">' + pts.map(h => '<div><b>' + (h.w ? fmtKg(h.v) : h.v) + '</b><i style="height:' + Math.max(4, Math.round(h.v / mx * 62)) + 'px"></i></div>').join('') + '</div><p class="small muted" style="margin-top:4px">' + (w ? '1RM ước tính (Epley)' : 'Số lần hoặc số giây của hiệp tốt nhất') + ', ' + pts.length + ' buổi gần nhất.</p>' : '') +
+    '<ul class="hist" style="margin-top:10px">' + R.slice(-5).reverse().map(h => '<li style="grid-template-columns:52px 1fr auto"><span class="h-d">' + viDate(h.d) + '</span><span>' + setsTxt(h) + '</span><span class="h-v">' + h.src + '</span></li>').join('') + '</ul></section>';
+}
+const _openEx35 = openEx;
+openEx = function(id){
+  _openEx35(id);
+  try{ const p = $('#sheet .sheet-panel'); if(!p || p.querySelector('.xp35')) return; const d = document.createElement('div'); d.innerHTML = xp35Html(id); p.appendChild(d.firstChild); }catch(e){ console.error(e); }
+};
+
+/* vẽ lại một lần để các phần mới có ngay */
+try{ if(S.profile){ renderAll(); hsBannerPaint(); } }catch(e){}
+
+</script>
+<script>
+/* ===================== Nhịp 21 bản 3.6: nghe Radio Sách ngay trong app =====================
+   Trang radiosach.com được mở nguyên vẹn (cả quảng cáo) trong một khung bên trong Nhịp 21, bạn bấm nghe ở đó như trên Safari.
+   App không lấy hay lưu âm thanh của trang. Thu nhỏ khung thì sách vẫn phát, có thanh đang phát phía dưới để mở lại.
+   Khung bị chặn chuyển trang ngoài (quảng cáo không đẩy app đi chỗ khác được); bấm quảng cáo thì mở bằng Safari. */
+try{ HS_BANNERS.unshift(['Mới 3.6: nghe Radio Sách ngay trong app, không phải sang Safari', 'tap-trung', 'doc']); }catch(e){}
+const RS36 = {on:false, min:false, url:'', title:'', ab:null, t0:0, iv:null};
+function rs36Mode(){ return V3().rsMode || 'app'; }
+function rs36El(){ let el = $('#rs36'); if(!el){ el = document.createElement('div'); el.id = 'rs36'; el.hidden = true; document.body.appendChild(el); } return el; }
+function rs36Open(url, title, ab){
+  const el = rs36El();
+  if(RS36.on && RS36.url === url){ rs36Show(); return; }
+  if(RS36.on) rs36Close(true);
+  Object.assign(RS36, {on:true, min:false, url, title:title || 'Radio Sách', ab:ab || null, t0:Date.now()});
+  if(ab){ try{ const L = LSN(); L.cur = ab; L.openAt = 0; persist(); }catch(e){} }
+  el.innerHTML = '<div class="rs-top"><button class="rs-b" data-act="rs36-min" aria-label="Thu nhỏ, sách vẫn phát"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>' +
+    '<div class="rs-t"><b>' + esc(RS36.title) + '</b><span>Radio Sách · nghe trong Nhịp 21 · ▾ thu nhỏ vẫn phát</span></div>' +
+    '<button class="rs-b" data-act="rs36-safari">Safari</button><button class="rs-b" data-act="rs36-close" aria-label="Đóng">' + ICO_X + '</button></div>' +
+    '<iframe id="rs36f" src="' + esc(url) + '" title="Radio Sách" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  el.hidden = false; el.classList.remove('min'); document.body.classList.add('rs36-open');
+  clearInterval(RS36.iv); RS36.iv = setInterval(() => { if(RS36.on && RS36.min) npPaint(); }, 30000);
+  npPaint();
+}
+function rs36Show(){ const el = $('#rs36'); if(!el || !RS36.on) return; RS36.min = false; el.classList.remove('min'); document.body.classList.add('rs36-open'); if(NP.src === 'rs') NP.src = null; npPaint(); }
+function rs36Min(){ const el = $('#rs36'); if(!el || !RS36.on) return; RS36.min = true; el.classList.add('min'); document.body.classList.remove('rs36-open'); if(!NP.src || NP.src === 'rs') NP.src = 'rs'; npPaint(); try{ rerender(); }catch(e){} }
+function rs36Close(silent){
+  const el = $('#rs36'); if(!el || !RS36.on) return;
+  const min = Math.min(180, Math.round((Date.now() - RS36.t0) / 60000 / 5) * 5), title = RS36.title, ab = RS36.ab;
+  el.innerHTML = ''; el.hidden = true; el.classList.remove('min'); document.body.classList.remove('rs36-open');
+  RS36.on = false; RS36.min = false; clearInterval(RS36.iv); if(NP.src === 'rs') NP.src = null; npPaint();
+  try{ rerender(); }catch(e){}
+  if(!silent && min >= 5) toast('Vừa nghe “' + title + '” khoảng ' + min + ' phút?', 'Ghi', () => {
+    const e = {id:uid(), d:todayStr(), t:Date.now(), min, pages:0, book:null}; if(ab) e.ab = ab; else { e.pod = 'Radio Sách'; e.inapp = 1; }
+    S.readLog.push(e); persist(); try{ rerender(); }catch(x){} toast('Đã ghi ' + min + ' phút nghe sách.');
+  });
+}
+/* thanh đang phát khi khung được thu nhỏ (podcast hay nhạc tập trung đang phát thì nhường chỗ cho chúng) */
+const _np36 = npPaint;
+npPaint = function(){
+  if(NP.src === 'rs' && !(RS36.on && RS36.min)) NP.src = null;
+  _np36();
+  try{
+    const b = npEl();
+    if(b.hidden && RS36.on && RS36.min){
+      const m = Math.max(0, Math.round((Date.now() - RS36.t0) / 60000));
+      b.innerHTML = '<div class="np-a" style="background:linear-gradient(135deg,#1F1F1F,#C0392B)"></div><button class="np-t" data-act="rs36-show"><b>' + esc(RS36.title) + '</b><span>Radio Sách · mở ' + m + ' phút · chạm để mở</span></button><button class="np-b" data-act="rs36-close" aria-label="Đóng Radio Sách">' + ICO_X + '</button>';
+      b.hidden = false; document.body.classList.add('np-on'); npPos();
+    }
+  }catch(e){}
+};
+Object.assign(ACT, {
+  'rs36-min': () => rs36Min(),
+  'rs36-show': () => rs36Show(),
+  'rs36-close': () => rs36Close(),
+  'rs36-safari': () => { try{ window.open(RS36.url, '_blank', 'noopener'); }catch(e){} },
+  'rs36-mode': b => { V3().rsMode = b.dataset.v; persist(); try{ rerender(); }catch(e){} toast(b.dataset.v === 'app' ? 'Radio Sách sẽ mở ngay trong app.' : 'Radio Sách sẽ mở bằng Safari như trước.'); },
+  'rs36-home': () => rs36Open('https://radiosach.com/', 'Radio Sách')
+});
+/* mọi liên kết tới radiosach.com trong app (sách Bookaholic, sách nói của bạn, sách đang nghe nhiều, tìm sách) mở trong khung */
+document.addEventListener('click', e => {
+  if(rs36Mode() !== 'app') return;
+  const a = e.target.closest && e.target.closest('a[href]'); if(!a || a.closest('#rs36')) return;
+  let u; try{ u = new URL(a.getAttribute('href'), location.href); }catch(x){ return; }
+  let url = null, q = null;
+  if(/(^|\.)radiosach\.com$/i.test(u.hostname)) url = u.href;
+  else if(/(^|\.)google\.[a-z.]+$/i.test(u.hostname) && /site:radiosach\.com/i.test(u.searchParams.get('q') || '')){ q = (u.searchParams.get('q') || '').replace(/site:radiosach\.com\s*/i, '').trim(); url = 'https://radiosach.com/'; }
+  if(!url) return;
+  e.preventDefault(); e.stopPropagation();
+  const ab = a.dataset.ab || null;
+  let title = '';
+  try{ if(ab){ const bk = BKA.find(x => x[0] === ab) || mineAsBka(ab); if(bk) title = bk[1]; } }catch(x){}
+  if(!title){ const h = a.closest('.ab, .item, .card'); const h3 = h && h.querySelector('h3'); title = q || (h3 && h3.textContent.trim()) || 'Radio Sách'; }
+  rs36Open(url, title, ab);
+  if(q){ try{ if(navigator.clipboard) navigator.clipboard.writeText(q).catch(() => {}); }catch(x){} toast('Tìm “' + q + '”: chạm ô Tìm kiếm sách ở đầu trang Radio Sách rồi dán (app đã chép sẵn tên sách) hoặc gõ tên.'); }
+}, true);
+/* trang Đọc & học: chọn mở trong app hay bằng Safari, và nút mở lại khi đang thu nhỏ */
+const _rtt36 = RENDER['tap-trung'];
+RENDER['tap-trung'] = function(){
+  _rtt36();
+  try{
+    if(UI.seg['tap-trung'] !== 'doc') return;
+    const el = $('#v-tap-trung'), h = [...el.querySelectorAll('h2')].find(x => /Sách nói gợi ý/.test(x.textContent));
+    const sec = h && h.closest('section'); if(!sec || sec.querySelector('.rs36-set')) return;
+    const m = rs36Mode(), d = document.createElement('div');
+    d.innerHTML = (RS36.on ? '<div class="rs36-now"><span>Đang mở trong app: <b>' + esc(RS36.title) + '</b></span><button class="btn small primary" data-act="rs36-show">Mở lại</button></div>' : '') +
+      '<div class="rs36-set"><span class="small muted">Mở Radio Sách:</span><div class="seg"><button data-act="rs36-mode" data-v="app" aria-pressed="' + (m === 'app') + '">Trong app</button><button data-act="rs36-mode" data-v="safari" aria-pressed="' + (m === 'safari') + '">Bằng Safari</button></div></div>' +
+      '<p class="small muted" style="margin-top:6px">“Trong app”: trang Radio Sách mở ngay trong Nhịp 21 (vẫn có quảng cáo của trang), nghe ở đó; bấm ▾ để thu nhỏ mà sách vẫn phát, đóng lại thì app hỏi ghi phút nghe.</p>';
+    const hd = sec.querySelector('.sec-h'); if(hd) hd.after(...d.childNodes); else sec.prepend(...d.childNodes);
+  }catch(e){ console.error(e); }
+};
+try{ if(S.profile && UI.view === 'tap-trung') renderAll(); }catch(e){}
+
+</script>
+<script>
+/* ===================== Nhịp 21 bản 3.7: lối tắt YouTube Music =====================
+   YouTube Music không cho app khác đăng nhập vào tài khoản hay phát nhạc của mình, nên Nhịp 21 không phát nhạc YouTube bên trong.
+   App mở thẳng app YouTube Music (có Premium: không quảng cáo, khóa máy vẫn phát) đúng chỗ cần: gợi ý cho bạn, nhạc đã thích,
+   thư viện, danh sách bạn lưu theo từng việc, hoặc tìm sẵn nhạc thiền, học, đọc sách, ngủ, chạy. */
+try{ HS_BANNERS.unshift(['Mới 3.7: mở YouTube Music đúng nhạc cho thiền, học, đọc, ngủ, chạy', 'tap-trung', 'doc']); }catch(e){}
+const YTM_C = [
+  ['thien', 'Thiền', ['nhạc thiền không lời', 'chuông xoay Tây Tạng', 'nhạc thiền Phật giáo', 'tiếng sóng biển thư giãn', 'meditation music 432Hz']],
+  ['hoc', 'Học, làm việc', ['lofi học bài', 'nhạc tập trung không lời', 'deep focus', 'classical music for studying', 'tiếng ồn trắng học bài']],
+  ['doc', 'Đọc sách', ['piano đọc sách', 'nhạc không lời đọc sách', 'jazz cafe nhẹ nhàng', 'mưa và piano', 'nhạc acoustic thư giãn']],
+  ['ngu', 'Ngủ', ['nhạc ngủ sâu', 'tiếng mưa ngủ ngon', 'sleep piano', 'nhạc ru ngủ người lớn', 'tiếng ồn nâu ngủ']],
+  ['chay', 'Chạy, tập', ['nhạc chạy bộ 160 bpm', 'nhạc tập thể dục sôi động', 'workout motivation', 'EDM chạy bộ', 'nhạc đi bộ nhanh']]
+];
+function ytmQ(q){ return 'https://music.youtube.com/search?q=' + encodeURIComponent(q); }
+function YTM(){ const v = V3(); if(!Array.isArray(v.ytm)) v.ytm = []; return v.ytm; }
+function ytmHtml(def){
+  const pk = (UI.ytmCs || {})[def], c = (pk && YTM_C.some(x => x[0] === pk)) ? pk : def, C = YTM_C.find(x => x[0] === c), mine = YTM().filter(x => x.c === c);
+  const a = (u, t, cls) => '<a' + (cls ? ' class="' + cls + '"' : '') + ' href="' + esc(u) + '" target="_blank" rel="noopener">' + t + '</a>';
+  return '<section class="sec ytm" data-def="' + def + '"><div class="ytm-c"><div class="ytm-h"><i><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></i><b>YouTube Music</b><span class="aside" style="margin-left:auto">mở app YouTube Music</span></div>' +
+    '<div class="chips ctx">' + YTM_C.map(x => '<button class="chip mini" data-act="ytm-c" data-v="' + x[0] + '" aria-pressed="' + (x[0] === c) + '">' + x[1] + '</button>').join('') + '</div>' +
+    (mine.length ? '<div class="ytm-mine">' + mine.map(x => '<div>' + a(x.u, esc(x.n)) + '<button class="x" data-act="ytm-del" data-id="' + x.id + '" aria-label="Xóa danh sách này">×</button></div>').join('') + '</div>' : '') +
+    '<div class="ytm-q">' + C[2].map(q => a(ytmQ(q), esc(q))).join('') + '</div>' +
+    '<div class="ytm-s"><input id="ytmIn" placeholder="Tìm bài, nghệ sĩ, playlist…" enterkeyhint="search"><button class="btn small primary" data-act="ytm-find">Tìm</button></div>' +
+    '<div class="ytm-acc">' + a('https://music.youtube.com/', 'Gợi ý cho bạn', 'btn small ghost') + a('https://music.youtube.com/playlist?list=LM', 'Nhạc đã thích', 'btn small ghost') + a('https://music.youtube.com/library', 'Thư viện', 'btn small ghost') +
+    '<button class="btn small ghost" data-act="ytm-add" data-c="' + c + '">+ Lưu danh sách cho “' + esc(C[1]) + '”</button></div>' +
+    (c === 'chay' ? '<p class="warn"><b>Khi chạy GPS:</b> mở YouTube Music và cho phát nhạc <b>trước</b>, rồi quay lại Nhịp 21 mới bấm Bắt đầu. Đang chạy mà chuyển sang app khác thì iPhone dừng GPS của Nhịp 21. Giọng báo của app tự hạ nhỏ nhạc rồi trả lại.</p>' : '') +
+    '<p class="small muted" style="margin-top:10px">Nhạc phát trong app YouTube Music bằng tài khoản Premium của bạn: không quảng cáo, khóa máy vẫn phát, có gợi ý theo nhạc bạn hay nghe. Quay lại Nhịp 21: bấm “◀ Nhịp 21” ở góc trên bên trái. Nhịp 21 không đọc được tài khoản YouTube của bạn.</p></div></section>';
+}
+Object.assign(ACT, {
+  'ytm-c': b => { const s = b.closest('.ytm'); if(!s) return; const def = s.dataset.def; UI.ytmCs = UI.ytmCs || {}; UI.ytmCs[def] = b.dataset.v; const d = document.createElement('div'); d.innerHTML = ytmHtml(def); s.replaceWith(d.firstChild); },
+  'ytm-find': () => { const v = (($('#ytmIn') || {}).value || '').trim(); if(!v){ toast('Gõ tên bài, nghệ sĩ hoặc kiểu nhạc trước đã.'); return; } window.open(ytmQ(v), '_blank', 'noopener'); },
+  'ytm-add': b => { const c = b.dataset.c, C = YTM_C.find(x => x[0] === c) || YTM_C[0];
+    openSheet('Lưu danh sách YouTube Music', '<p class="muted">Trong app YouTube Music, mở playlist hoặc mix bạn hay nghe khi ' + esc(C[1].toLowerCase()) + ' → nút <b>Chia sẻ</b> → <b>Sao chép đường liên kết</b>, rồi dán vào đây. Lần sau bấm một chạm là mở đúng danh sách đó.</p>' +
+      '<label class="field"><span>Tên</span><input id="ytmN" placeholder="ví dụ: Lofi học của mình"></label><label class="field"><span>Đường liên kết</span><input id="ytmU" inputmode="url" placeholder="https://music.youtube.com/playlist?list=…"></label>' +
+      '<label class="field"><span>Dùng khi</span><select id="ytmC">' + YTM_C.map(x => '<option value="' + x[0] + '"' + (x[0] === c ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label><p class="form-err" id="ytmErr"></p>' +
+      '<div class="btn-row"><button class="btn primary" data-act="ytm-save">Lưu</button><button class="btn ghost" data-act="sheet-close">Hủy</button></div>'); },
+  'ytm-save': () => { const n = ($('#ytmN').value || '').trim(), m = ($('#ytmU').value || '').match(/https?:\/\/[^\s]+/), c = $('#ytmC').value;
+    let u = m ? m[0] : ''; try{ const x = new URL(u); if(!/(^|\.)(youtube\.com|youtu\.be)$/i.test(x.hostname)) u = ''; }catch(e){ u = ''; }
+    if(!u){ showErr('ytmErr', 'Dán đường liên kết YouTube Music hoặc YouTube (bắt đầu bằng https://music.youtube.com hoặc https://youtube.com).'); return; }
+    YTM().push({id:uid(), n:n || 'Danh sách của tôi', u, c}); persist(); try{ const s = document.querySelector('#v-' + UI.view + ' .ytm'); const def = s && s.dataset.def; if(def){ UI.ytmCs = UI.ytmCs || {}; UI.ytmCs[def] = c; } }catch(e){} closeSheet(); rerender(); toast('Đã lưu “' + (n || 'Danh sách của tôi') + '”.'); },
+  'ytm-del': b => { const v = V3(); v.ytm = YTM().filter(x => x.id !== b.dataset.id); persist(); rerender(); }
+});
+document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target && e.target.id === 'ytmIn'){ e.preventDefault(); ACT['ytm-find'](); } });
+/* đặt khung YouTube Music vào đúng trang */
+function ytm37Put(el, def, where){ try{ if(!el || el.querySelector('.ytm')) return; const d = document.createElement('div'); d.innerHTML = ytmHtml(def); const n = d.firstChild; const at = where && where(el); if(at) at.after(n); else el.appendChild(n); }catch(e){ console.error(e); } }
+const _rtt37 = RENDER['tap-trung'];
+RENDER['tap-trung'] = function(){ _rtt37(); if(UI.seg['tap-trung'] === 'doc') ytm37Put($('#v-tap-trung'), 'hoc', el => el.querySelector('section.fm')); };
+const _rtm37 = RENDER['tam-tri'];
+RENDER['tam-tri'] = function(){ _rtm37(); if(UI.seg['tam-tri'] === 'thien') ytm37Put($('#v-tam-tri'), 'thien', el => { const h = [...el.querySelectorAll('h2')].find(x => /Chọn theo điều bạn cần/.test(x.textContent)); const s = h && h.closest('section'); return s || null; }); };
+const _rgn37 = RENDER['giac-ngu'];
+RENDER['giac-ngu'] = function(){ _rgn37(); if(UI.seg['giac-ngu'] === 'ru-ngu') ytm37Put($('#v-giac-ngu'), 'ngu', el => el.querySelector('section.sec')); };
+const _rvd37 = RENDER['van-dong'];
+RENDER['van-dong'] = function(){ _rvd37(); if(UI.seg['van-dong'] === 'chay') ytm37Put($('#v-van-dong'), 'chay', null); };
+/* trang kiểm tra trước khi chạy: thêm lời nhắc khi nghe nhạc app khác */
+const _gps37 = gps35Check;
+gps35Check = async function(){ await _gps37(); try{ const ul = $('#sheet .gps-ck'); if(ul) ul.insertAdjacentHTML('beforeend', '<li><i>i</i><span><b>Nghe YouTube Music, Spotify khi chạy</b>Mở app nhạc và cho phát trước, quay lại Nhịp 21 rồi mới bấm Bắt đầu. Đang chạy mà chuyển sang app khác thì GPS dừng.</span></li>'); }catch(e){} };
+ACT['gps35'] = () => { gps35Check(); };
+try{ if(S.profile) renderAll(); }catch(e){}
 
 </script>
 </body>
