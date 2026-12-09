@@ -1587,6 +1587,39 @@ body.rs36-open{overflow:hidden}
 .ytm .ytm-acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .ytm .warn{border-left:4px solid var(--warn);background:var(--warn-soft);border-radius:4px 10px 10px 4px;padding:8px 10px;font-size:.86rem;margin-top:10px}
 </style>
+<style>
+/* ===== 3.8: sửa chữ chìm trên nền màu (nút, tiêu đề) ===== */
+/* tiêu đề lấy màu chữ của khung chứa nó (trước đây luôn bị ép màu chữ thường nên chìm trên nền tối/màu) */
+[data-style="hs"] h1,[data-style="hs"] h2,[data-style="hs"] h3{color:inherit}
+/* nút viền trên khung màu: nền trong suốt, chữ theo màu khung (lỗi nút Tạm dừng / Kết thúc khi đang tập trung) */
+.focus-card .btn.ghost{background:transparent}
+.focus-card.s-work .btn.ghost{color:var(--on-cobalt);border-color:color-mix(in srgb,var(--on-cobalt) 55%,transparent)}
+.due{color:#2B1F00}
+.due .btn.ghost,.due-ghost{background:transparent;color:#2B1F00;border-color:rgba(43,31,0,.4)}
+/* nhãn phút trên thẻ đêm */
+[data-style="hs"] .pc.night em{background:rgba(255,255,255,.18);color:#F3F1FF}
+/* màn hình đen khi khóa chạm: chữ mờ vẫn đọc được */
+#rnLock .lk-tip{color:#8A8A8A}
+#rnLock .lk-h span{color:#A3A3A3}
+/* chữ phụ trên nền màn hình chạy, bài tập */
+.runner .muted,.runner .field small{color:inherit;opacity:.82}
+.pl-next{opacity:.92}
+.gps-ck i{color:color-mix(in srgb,var(--pine) 60%,var(--ink))}
+.sw-m i.lve{color:color-mix(in srgb,var(--pine) 60%,var(--ink))}
+/* lời nhắc hẹn giờ tắt nhạc trong khung YouTube Music */
+.ytm .ytm-tip{font-size:.84rem;background:var(--surface-2);border-radius:12px;padding:8px 10px;margin-top:10px;line-height:1.45}
+.due .btn:not(.ghost){background:#2B1F00;color:#FFD66B}
+.topic.tp-productivity span,.topic.tp-relation span,.mu.m5 span,.mu.m5 .mu-t button{text-shadow:0 1px 3px rgba(0,0,0,.35)}
+#rnLock .lk-i{color:#9A9A9A}
+</style>
+<style>
+/* ===== 3.9: hẹn giờ tắt nhạc qua Phím tắt ===== */
+.sc39{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.sc39 > span{font-size:.86rem;font-weight:700;margin-right:2px}
+.sc39 .linkish{margin-left:4px}
+.sc39-steps{margin:10px 0 0;padding-left:20px;display:grid;gap:8px;font-size:.92rem;line-height:1.5}
+.sc39-name{font-family:ui-monospace,Menlo,monospace;background:var(--surface-2);border-radius:6px;padding:1px 6px;font-weight:700}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1626,7 +1659,7 @@ body.rs36-open{overflow:hidden}
 <script>
 'use strict';
 /* ================= Nhịp 21 v2 — core ================= */
-const APP_VER = '3.7';
+const APP_VER = '3.9';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -11957,6 +11990,75 @@ RENDER['van-dong'] = function(){ _rvd37(); if(UI.seg['van-dong'] === 'chay') ytm
 const _gps37 = gps35Check;
 gps35Check = async function(){ await _gps37(); try{ const ul = $('#sheet .gps-ck'); if(ul) ul.insertAdjacentHTML('beforeend', '<li><i>i</i><span><b>Nghe YouTube Music, Spotify khi chạy</b>Mở app nhạc và cho phát trước, quay lại Nhịp 21 rồi mới bấm Bắt đầu. Đang chạy mà chuyển sang app khác thì GPS dừng.</span></li>'); }catch(e){} };
 ACT['gps35'] = () => { gps35Check(); };
+try{ if(S.profile) renderAll(); }catch(e){}
+
+</script>
+<script>
+/* ===================== Nhịp 21 bản 3.8 =====================
+   - Sửa chữ chìm trên nền màu (nút Tạm dừng/Kết thúc khi đang tập trung, tiêu đề màn hình thiền, âm thanh, giấc ngủ…)
+   - Khung YouTube Music: cách hẹn giờ tắt nhạc (app không điều khiển được app khác) */
+try{ HS_BANNERS.unshift(['Mới 3.8: sửa chữ bị chìm trên nút và tiêu đề, hẹn giờ tắt YouTube Music', 'tap-trung', 'phien']); }catch(e){}
+const _ytm38 = ytmHtml;
+ytmHtml = function(def){
+  let h = _ytm38(def);
+  const tip = '<p class="ytm-tip"><b>Hẹn giờ tắt nhạc:</b> Nhịp 21 không bật, tắt hay hẹn giờ được app YouTube Music (iPhone không cho app này điều khiển app khác). Hai cách: trong YouTube Music mở bài đang phát → nút <b>⋯</b> → <b>Hẹn giờ đi ngủ</b>; hoặc app <b>Đồng hồ</b> › Hẹn giờ › <b>Khi hết giờ: Dừng phát</b> (tắt mọi nhạc, kể cả YouTube Music). Tạm dừng, chuyển bài: dùng màn hình khóa hoặc Trung tâm điều khiển.</p>';
+  return h.replace('<p class="small muted" style="margin-top:10px">Nhạc phát trong app YouTube Music', tip + '<p class="small muted" style="margin-top:10px">Nhạc phát trong app YouTube Music');
+};
+try{ if(S.profile) renderAll(); }catch(e){}
+
+</script>
+<script>
+/* ===================== Nhịp 21 bản 3.9: hẹn giờ tắt nhạc qua app Phím tắt =====================
+   Nhịp 21 không điều khiển được app khác, nên nhờ app Phím tắt của iPhone: Nhịp 21 gửi số phút cho một phím tắt
+   tên “Nhip21 Tat nhac”, phím tắt bật hẹn giờ của app Đồng hồ; Đồng hồ đặt “Khi hết giờ: Dừng phát” thì hết giờ
+   iPhone tắt mọi nhạc đang phát (YouTube Music, Spotify, Radio Sách, podcast…). */
+try{ HS_BANNERS.unshift(['Mới 3.9: hẹn giờ tắt nhạc YouTube Music, Radio Sách… ngay từ Nhịp 21', 'giac-ngu', 'ru-ngu']); }catch(e){}
+const SC39 = 'Nhip21 Tat nhac';
+function sc39Url(m){ return 'shortcuts://run-shortcut?name=' + encodeURIComponent(SC39) + '&input=text&text=' + (+m || 30); }
+function sc39Row(){ return '<div class="sc39"><span>Tắt nhạc sau</span>' + [15, 30, 45, 60, 90].map(m => '<button class="chip mini" data-act="sc39" data-m="' + m + '">' + m + ' phút</button>').join('') + '<button class="linkish small" data-act="sc39-how">Cách cài</button></div>'; }
+function sc39Run(m){
+  try{ location.href = sc39Url(m); }catch(e){}
+  toast('Đang mở Phím tắt để hẹn giờ ' + m + ' phút. Xong bấm “◀ Nhịp 21” góc trên bên trái để quay lại.');
+}
+function sc39How(m){
+  openSheet('Hẹn giờ tắt nhạc', '<p class="muted">iPhone không cho Nhịp 21 tắt nhạc của app khác, nên Nhịp 21 nhờ app <b>Phím tắt</b> bật hẹn giờ của app <b>Đồng hồ</b>. Hết giờ, iPhone tự dừng mọi nhạc đang phát: YouTube Music, Spotify, Radio Sách, podcast. Cài một lần, khoảng 2 phút:</p>' +
+    '<ol class="sc39-steps">' +
+    '<li>App <b>Đồng hồ</b> › <b>Hẹn giờ</b> › <b>Khi hết giờ</b> › kéo xuống cuối, chọn <b>Dừng phát</b> › <b>Đặt</b>. Lưu ý: từ giờ mọi hẹn giờ trong Đồng hồ khi hết sẽ tắt nhạc thay vì đổ chuông; muốn đổ chuông lại thì đổi về.</li>' +
+    '<li>App <b>Phím tắt</b> › nút <b>+</b> (phím tắt mới) › đặt tên đúng từng chữ: <span class="sc39-name">' + SC39 + '</span> (không dấu).</li>' +
+    '<li>Thêm tác vụ <b>Bắt đầu hẹn giờ</b> (tiếng Anh: Start Timer). Chạm vào ô số, chọn <b>Đầu vào phím tắt</b> (Shortcut Input), đơn vị <b>phút</b>.</li>' +
+    '<li>Chạm dòng <b>Nhận … đầu vào từ …</b> ở đầu phím tắt: chọn nhận <b>Văn bản</b>; mục <b>Nếu không có đầu vào</b> chọn <b>Hỏi</b> (lỡ không nhận được số phút thì Phím tắt hỏi bạn). Bấm <b>Xong</b>.</li>' +
+    '<li>Quay lại Nhịp 21, bấm nút bên dưới để thử. Lần đầu iPhone có thể hỏi cho Nhịp 21 mở Phím tắt: chọn <b>Cho phép</b>.</li></ol>' +
+    '<p class="small muted" style="margin-top:10px">Mỗi lần bấm, iPhone nháy sang app Phím tắt (đồng hồ bắt đầu đếm) rồi ở đó; bấm “◀ Nhịp 21” góc trên bên trái để quay lại. Xem hoặc hủy hẹn giờ: app Đồng hồ › Hẹn giờ, hoặc Trung tâm điều khiển.</p>' +
+    '<div class="btn-row"><a class="btn ghost" href="shortcuts://create-shortcut">Mở app Phím tắt</a><button class="btn primary" data-act="sc39-ok" data-m="' + (m || 30) + '">Đã cài xong, thử ' + (m || 30) + ' phút</button></div>');
+}
+Object.assign(ACT, {
+  'sc39': b => { const m = +b.dataset.m || 30; if(!V3().sc39){ sc39How(m); return; } sc39Run(m); },
+  'sc39-how': () => sc39How(30),
+  'sc39-ok': b => { V3().sc39 = 1; persist(); closeSheet(); sc39Run(+b.dataset.m || 30); }
+});
+/* đặt hàng nút ở khung YouTube Music (thiền, học, đọc, ngủ, chạy) và phần Radio Sách */
+/* tận dụng YouTube Premium cả ở app YouTube: video thiền có hướng dẫn, sách nói, bài tập… không quảng cáo, tắt màn hình vẫn nghe */
+const YT39 = {thien:['thiền có hướng dẫn tiếng Việt', 'thiền chánh niệm 10 phút', 'thiền quét cơ thể tiếng Việt'],
+  hoc:['study with me 2 giờ pomodoro', 'pomodoro 25 phút lofi', 'nhạc tập trung 3 giờ không quảng cáo'],
+  doc:['sách nói phát triển bản thân', 'sách nói kỹ năng sống', 'sách nói tiểu thuyết hay'],
+  ngu:['truyện đọc ngủ ngon', 'thiền ngủ sâu tiếng Việt', 'tiếng mưa 10 giờ màn hình đen'],
+  chay:['bài tập tại nhà không dụng cụ 15 phút', 'giãn cơ sau khi chạy', 'yoga cho người mới bắt đầu']};
+function yt39Row(c){
+  const L = YT39[c] || YT39.hoc;
+  return '<p class="small" style="margin:12px 0 6px"><b>Trên app YouTube</b> <span class="muted">(Premium: không quảng cáo, tắt màn hình vẫn nghe, tải về xem không cần mạng)</span></p><div class="ytm-q">' +
+    L.map(q => '<a href="https://www.youtube.com/results?search_query=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">' + esc(q) + '</a>').join('') + '</div>' +
+    (c === 'chay' ? '<p class="small muted" style="margin-top:6px">Mẹo Premium: trong YouTube Music bấm tải playlist chạy về máy, chạy ở chỗ yếu sóng vẫn nghe đủ, không tốn dữ liệu.</p>' : '');
+}
+const _ytm39 = ytmHtml;
+ytmHtml = function(def){
+  const pk = (UI.ytmCs || {})[def], c = (pk && YTM_C.some(x => x[0] === pk)) ? pk : def;
+  return _ytm39(def).replace('<div class="ytm-s">', yt39Row(c) + '<div class="ytm-s">').replace('<b>YouTube Music</b><span class="aside" style="margin-left:auto">mở app YouTube Music</span>', '<b>YouTube Premium</b><span class="aside" style="margin-left:auto">mở app YouTube Music, YouTube</span>').replace(/<p class="ytm-tip">[\s\S]*?<\/p>/, sc39Row() + '<p class="ytm-tip">Tạm dừng, chuyển bài khi đang ở Nhịp 21: vuốt xuống từ góc trên bên phải mở <b>Trung tâm điều khiển</b>, hoặc dùng màn hình khóa. Hẹn giờ trong YouTube Music: bài đang phát › <b>⋯</b> › <b>Hẹn giờ đi ngủ</b>.</p>');
+};
+const _rtt39 = RENDER['tap-trung'];
+RENDER['tap-trung'] = function(){
+  _rtt39();
+  try{ if(UI.seg['tap-trung'] !== 'doc') return; const s = document.querySelector('#v-tap-trung .rs36-set'); if(s && !s.parentNode.querySelector(':scope > .sc39')){ const d = document.createElement('div'); d.innerHTML = sc39Row(); s.after(d.firstChild); } }catch(e){ console.error(e); }
+};
 try{ if(S.profile) renderAll(); }catch(e){}
 
 </script>
