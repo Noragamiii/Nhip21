@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nhịp 21</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=42">
+<link rel="icon" href="icon-180.png?v=42">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nhịp 21">
@@ -1620,6 +1620,24 @@ body.rs36-open{overflow:hidden}
 .sc39-steps{margin:10px 0 0;padding-left:20px;display:grid;gap:8px;font-size:.92rem;line-height:1.5}
 .sc39-name{font-family:ui-monospace,Menlo,monospace;background:var(--surface-2);border-radius:6px;padding:1px 6px;font-weight:700}
 </style>
+<style>
+/* ===== 4.0 ===== */
+.pd-lang{font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);margin:14px 2px 6px}
+.pd-lang:first-child{margin-top:2px}
+.pf-list{margin-top:12px}
+.yt40 .ytm-q a small{font-weight:500;opacity:.75;margin-left:2px}
+.yt40 details{margin-top:8px;font-size:.86rem}
+.yt40 details summary{cursor:pointer;font-weight:700;color:var(--cobalt)}
+.yt40 details ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px;line-height:1.45}
+.list .pd-lang{padding:0 14px}
+</style>
+<style>
+/* ===== 4.1: Giải trí ===== */
+.gt41 h4{font-size:.82rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-2);margin:12px 0 6px}
+.gt41 h4:first-child{margin-top:0}
+.gt41 .ytm-q a small{font-weight:500;color:var(--ink-2);margin-left:2px}
+.gt41 .gt-rnd{display:inline-flex;align-items:center;gap:6px;margin:4px 0 2px;text-decoration:none}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1659,7 +1677,7 @@ body.rs36-open{overflow:hidden}
 <script>
 'use strict';
 /* ================= Nhịp 21 v2 — core ================= */
-const APP_VER = '3.9';
+const APP_VER = '4.2';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -12058,6 +12076,159 @@ const _rtt39 = RENDER['tap-trung'];
 RENDER['tap-trung'] = function(){
   _rtt39();
   try{ if(UI.seg['tap-trung'] !== 'doc') return; const s = document.querySelector('#v-tap-trung .rs36-set'); if(s && !s.parentNode.querySelector(':scope > .sc39')){ const d = document.createElement('div'); d.innerHTML = sc39Row(); s.after(d.firstChild); } }catch(e){ console.error(e); }
+};
+try{ if(S.profile) renderAll(); }catch(e){}
+
+</script>
+<script>
+/* ===================== Nhịp 21 bản 4.0 =====================
+   - Podcast: bấm nghe một tập là mở ngay màn hình điều khiển (tua, tốc độ, hẹn giờ), không phải thoát ra mới thấy
+   - Podcast tiếng Việt lên trước, tiếng Anh xuống sau; thêm chương trình tiếng Việt
+   - Gợi ý YouTube / YouTube Music chọn theo bằng chứng khoa học, có giải thích vì sao */
+try{ HS_BANNERS.unshift(['Mới 4.0: podcast tiếng Việt, bấm nghe là có ngay nút điều khiển', 'tap-trung', 'doc']); }catch(e){}
+
+/* ---------- Podcast ---------- */
+const POD40_VI = [
+  {n:'Oddly Normal', d:'Vietcetera · chuyện tâm lý, cảm xúc, những điều “kỳ lạ mà bình thường”', u:'https://podcasts.apple.com/vn/podcast/oddly-normal/id1509630718', tag:'tinh-than'},
+  {n:'Have A Sip', d:'Vietcetera · trò chuyện với người truyền cảm hứng', q:'Have A Sip Vietcetera', tag:'phat-trien'},
+  {n:'Better Version', d:'Vietcetera · thói quen, phát triển bản thân', q:'Better Version Vietcetera', tag:'thoi-quen'},
+  {n:'Giang Ơi Radio', d:'Giang Ơi · tâm sự về cảm xúc, các mối quan hệ, sống chậm', q:'Giang Ơi Radio', k:'giang oi', strict:true, tag:'tinh-than'},
+  {n:'Tri Kỷ Cảm Xúc', d:'Chữa lành, thấu hiểu cảm xúc, sức khỏe tinh thần', q:'Tri Kỷ Cảm Xúc', k:'tri ky cam xuc', strict:true, tag:'tinh-than'},
+  {n:'The Present Writer', d:'Sống tỉnh thức, viết lách, đọc sách', q:'The Present Writer', k:'present writer', strict:true, tag:'tinh-than'},
+  {n:'Web5ngay', d:'Kinh doanh, công nghệ, tư duy làm việc', q:'Web5ngay', k:'web5ngay', strict:true, tag:'phat-trien'},
+  {n:'Vì Sao Thế Nhỉ!', d:'Khoa học thường thức dễ hiểu, nghe cùng cả nhà', q:'Vì Sao Thế Nhỉ', k:'vi sao the nhi', strict:true, tag:'phat-trien'}
+];
+(function(){
+  try{
+    const en = POD_PICKS.filter(p => /^Tiếng Anh/.test(p.d || ''));
+    POD_PICKS.splice(0, POD_PICKS.length, ...POD40_VI, ...en);
+  }catch(e){ console.error(e); }
+})();
+/* chương trình mới: chỉ nhận đúng tên (không lấy nhầm chương trình khác khi tìm) */
+const _pfi40 = podFindId;
+podFindId = async function(p){
+  if(!p.strict) return _pfi40(p);
+  const id0 = podIdOf(p); if(id0) return id0;
+  const d = await podJsonp('https://itunes.apple.com/search?media=podcast&entity=podcast&limit=10&country=VN&term=' + encodeURIComponent(p.q || p.n));
+  const norm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+  const hit = (d && d.results || []).find(x => norm(x.collectionName).includes(p.k || norm(p.n)));
+  if(!hit) throw new Error('không tìm thấy');
+  const v = V3(); v.podIds = v.podIds || {}; v.podIds[p.n] = String(hit.collectionId); persist(); return String(hit.collectionId);
+};
+podListHtml = function(mine){
+  const L = mine.concat(POD_PICKS), now = (V3().podNow || {}).e;
+  let h = '';
+  if(now && now.u){ const ps = podPos(now.u); if(ps && !ps.done && ps.t > 30) h += '<div class="card" style="margin-bottom:8px"><p class="small muted">Đang nghe dở · bấm để nghe tiếp</p>' + podEpRow(now, POD.ep && POD.ep.u === now.u) + '</div>'; }
+  let lang = '';
+  return h + L.map((p, i) => {
+    const c = V3().podCache && podIdOf(p) && V3().podCache[podIdOf(p)];
+    const g = i < mine.length ? 'Của bạn' : (/^Tiếng Anh/.test(p.d || '') ? 'Tiếng Anh' : 'Tiếng Việt');
+    const head = g !== lang ? '<p class="pd-lang">' + g + '</p>' : ''; lang = g;
+    return head + '<div class="ab"><div class="pd-row">' + (c && c.show.img ? '<img class="pd-th" src="' + esc(c.show.img) + '" alt="">' : '') + '<div><h3>' + esc(p.n) + '</h3><p class="small muted">' + esc(p.d || 'Podcast của bạn') + '</p></div></div><div class="ab-b"><button class="btn small primary" data-act="pod-show" data-i="' + i + '">Nghe</button>' + (i < mine.length ? '<button class="x" data-act="pod-del" data-i="' + i + '" aria-label="Xóa">×</button>' : '') + '</div></div>';
+  }).join('');
+};
+/* bấm một tập: phát và mở ngay màn hình điều khiển */
+const _podShow40 = podShow;
+podShow = function(p){ POD.lastP = p; return _podShow40(p); };
+const _podEp40 = ACT['pod-ep'];
+ACT['pod-ep'] = b => {
+  const u = b.dataset.u, was = POD.ep && POD.ep.u;
+  _podEp40(b);
+  if(POD.ep && POD.ep.u === u && was !== u) setTimeout(() => { try{ ACT['pod-full'](); }catch(e){} }, 200);
+};
+const _podFull40 = podFullHtml;
+podFullHtml = function(){
+  const h = _podFull40();
+  return POD.ep && POD.lastP ? h + '<div class="btn-row pf-list"><button class="btn small ghost" data-act="pod40-list">☰ Danh sách tập</button></div>' : h;
+};
+ACT['pod40-list'] = () => { if(POD.lastP) podShow(POD.lastP); };
+
+/* ---------- Gợi ý YouTube Music / YouTube có cơ sở khoa học ---------- */
+(function(){
+  const Q = {
+    thien:['nhạc thiền không lời', 'tiếng suối rừng thiên nhiên', 'chuông xoay Tây Tạng', 'nhạc thiền Phật giáo', 'tiếng sóng biển thư giãn'],
+    hoc:['nhạc không lời tập trung', 'lofi không lời học bài', 'piano cổ điển học bài', 'brown noise tập trung', 'tiếng ồn trắng học bài'],
+    doc:['piano không lời đọc sách', 'tiếng mưa đọc sách', 'jazz không lời nhẹ nhàng', 'nhạc acoustic không lời', 'tiếng lửa lò sưởi'],
+    ngu:['nhạc ngủ sâu không lời', 'tiếng mưa ngủ ngon', 'pink noise ngủ', 'tiếng ồn nâu ngủ', 'sleep piano chậm'],
+    chay:['nhạc chạy bộ 165 bpm', 'nhạc chạy bộ 175 bpm', 'nhạc đi bộ nhanh 120 bpm', 'nhạc tập thể dục sôi động', 'workout motivation']
+  };
+  try{ YTM_C.forEach(c => { if(Q[c[0]]) c[2] = Q[c[0]]; }); }catch(e){}
+})();
+const YT40 = {
+  thien:[['thiền quét cơ thể MBSR', 'Quét cơ thể (MBSR)', 'Chương trình MBSR 8 tuần có nhiều nghiên cứu giảm căng thẳng, lo âu.'],
+    ['thở dài sinh lý cyclic sighing', 'Thở dài sinh lý', 'Nghiên cứu Stanford 2023: 5 phút thở ra dài mỗi ngày cải thiện tâm trạng nhiều hơn thiền chánh niệm cùng thời gian.'],
+    ['NSDR yoga nidra 10 phút', 'NSDR / Yoga Nidra 10 phút', 'Nghỉ sâu không ngủ: nằm nghe hướng dẫn thả lỏng, giúp hồi sức giữa ngày.'],
+    ['thiền từ bi loving kindness tiếng Việt', 'Thiền từ bi', 'Thiền lòng từ được chứng minh tăng cảm xúc tích cực, giảm tự chỉ trích.'],
+    ['thiền có hướng dẫn tiếng Việt 10 phút', 'Thiền hướng dẫn tiếng Việt', 'Có lời hướng dẫn giúp người mới giữ được sự chú ý.']],
+  hoc:[['pomodoro 25 phút không nhạc', 'Pomodoro 25/5', 'Nghỉ ngắn đều đặn giúp giữ sự tập trung lâu hơn làm liền mạch.'],
+    ['study with me 2 hours no music', 'Study with me (không nhạc)', 'Học “cùng người khác” tạo cảm giác có trách nhiệm, dễ bắt đầu hơn.'],
+    ['brown noise 1 hour', 'Brown noise', 'Tiếng ồn đều che tiếng nói chuyện xung quanh, thứ làm mất tập trung nhất.'],
+    ['phương pháp học chủ động active recall', 'Cách học: tự kiểm tra', 'Tự kiểm tra và ôn ngắt quãng hiệu quả hơn đọc lại nhiều lần (bằng chứng mạnh nhất về cách học).']],
+  doc:[['sách nói tâm lý học', 'Sách nói tâm lý học', 'Nghe sách khi đi bộ, làm việc nhà: hiểu nội dung tương đương đọc với sách dễ.'],
+    ['sách nói phát triển bản thân', 'Sách nói phát triển bản thân', 'Premium: nghe không quảng cáo, khóa máy vẫn nghe.'],
+    ['sách nói kỹ năng sống', 'Sách nói kỹ năng sống', 'Chọn sách nhẹ để nghe; sách khó nên đọc chữ để dễ dừng lại suy nghĩ.'],
+    ['tóm tắt sách hay', 'Tóm tắt sách', 'Nghe tóm tắt trước giúp chọn sách đáng đọc trọn cuốn.']],
+  ngu:[['thư giãn cơ tiến triển PMR tiếng Việt', 'Thư giãn cơ tiến triển (PMR)', 'Một phần của liệu pháp CBT-I, cách chữa mất ngủ có bằng chứng tốt nhất.'],
+    ['yoga nidra ngủ sâu', 'Yoga Nidra trước ngủ', 'Nằm nghe hướng dẫn thả lỏng từng vùng cơ thể, dễ chìm vào giấc ngủ.'],
+    ['truyện đọc ngủ ngon giọng trầm', 'Truyện đọc ru ngủ', 'Câu chuyện đều đều giúp tâm trí thôi lặp lại lo lắng.'],
+    ['tiếng mưa 10 giờ màn hình đen', 'Tiếng mưa, màn hình đen', 'Che tiếng ồn bất chợt; màn hình đen tránh ánh sáng làm khó ngủ.']],
+  chay:[['bài tập 7 phút khoa học', 'Bài tập 7 phút', 'Bài HIIT 12 động tác (tạp chí ACSM 2013): chỉ cần thân người và một cái ghế.'],
+    ['khởi động động trước khi chạy', 'Khởi động động', 'Trước khi chạy nên khởi động có chuyển động; giãn đứng yên để sau khi chạy.'],
+    ['tập sức mạnh cho người chạy bộ', 'Sức mạnh cho người chạy', 'Tập sức mạnh 2 buổi/tuần giảm nguy cơ chấn thương khi chạy.'],
+    ['chạy zone 2 cho người mới', 'Chạy chậm zone 2', 'Phần lớn quãng chạy nên ở nhịp nói chuyện được: bền hơn, ít chấn thương.'],
+    ['giãn cơ sau khi chạy 10 phút', 'Giãn cơ sau chạy', 'Thả lỏng, hạ nhịp tim từ từ sau buổi chạy.']]
+};
+yt39Row = function(c){
+  const L = YT40[c] || YT40.hoc;
+  return '<div class="yt40"><p class="small" style="margin:12px 0 6px"><b>Trên app YouTube</b> <span class="muted">(Premium: không quảng cáo, tắt màn hình vẫn nghe, tải về dùng không cần mạng)</span></p><div class="ytm-q">' +
+    L.map(x => '<a href="https://www.youtube.com/results?search_query=' + encodeURIComponent(x[0]) + '" target="_blank" rel="noopener">' + esc(x[1]) + '</a>').join('') + '</div>' +
+    '<details><summary>Vì sao chọn những gợi ý này</summary><ul>' + L.map(x => '<li><b>' + esc(x[1]) + ':</b> ' + esc(x[2]) + '</li>').join('') +
+    ({hoc:'<li><b>Nhạc YouTube Music:</b> chọn nhạc không lời; lời bài hát làm giảm khả năng đọc hiểu.</li>', doc:'<li><b>Nhạc YouTube Music:</b> chọn nhạc không lời, nhỏ tiếng; lời bài hát tranh chỗ với chữ đang đọc.</li>', ngu:'<li><b>Nhạc YouTube Music:</b> nhạc chậm khoảng 60–80 nhịp/phút, không lời, đặt hẹn giờ tắt.</li>', chay:'<li><b>Nhạc YouTube Music:</b> người mới chọn khoảng 160–170 nhịp/phút để bước chân ngắn, đều; quen rồi lên 170–180.</li>', thien:'<li><b>Nhạc YouTube Music:</b> tiếng thiên nhiên (suối, rừng, sóng) giúp hồi phục sau căng thẳng.</li>'}[c] || '') +
+    '</ul></details>' + (c === 'chay' ? '<p class="small muted" style="margin-top:6px">Mẹo Premium: trong YouTube Music bấm tải playlist chạy về máy, chạy ở chỗ yếu sóng vẫn nghe đủ.</p>' : '') + '</div>';
+};
+try{ if(S.profile) renderAll(); }catch(e){}
+
+</script>
+<script>
+/* ===================== Nhịp 21 bản 4.1: Giải trí trên YouTube Music / YouTube ===================== */
+try{ HS_BANNERS.unshift(['Mới 4.1: mục Giải trí, gợi ý nhạc Nhật, nhạc Việt, nhạc không lời', 'tap-trung', 'doc']); }catch(e){}
+const GT41 = [
+  ['Nhạc Nhật', [['Plastic Love Mariya Takeuchi', 'Plastic Love', 'city pop 80s'], ['Stay With Me Miki Matsubara', 'Stay With Me', 'city pop 80s'], ['Ride on Time Tatsuro Yamashita', 'Tatsuro Yamashita', 'city pop'],
+    ['YOASOBI', 'YOASOBI', 'J-pop kể chuyện'], ['Kenshi Yonezu', 'Kenshi Yonezu', 'J-pop'], ['Fujii Kaze', 'Fujii Kaze', 'soul, piano'], ['Official HIGE DANdism', 'Official HIGE DANdism', 'pop'],
+    ['Aimer', 'Aimer', 'giọng trầm, anime'], ['RADWIMPS', 'RADWIMPS', 'nhạc phim Your Name'], ['Joe Hisaishi Ghibli', 'Joe Hisaishi', 'Ghibli không lời']]],
+  ['Nhạc Việt', [['Hà Anh Tuấn', 'Hà Anh Tuấn', 'ballad nhẹ'], ['Đen Vâu', 'Đen', 'rap đời thường'], ['Ngọt band', 'Ngọt', 'indie rock'], ['Chillies band', 'Chillies', 'indie pop'],
+    ['Vũ. Lạ Lùng', 'Vũ.', 'indie buồn nhẹ'], ['Trịnh Công Sơn', 'Trịnh Công Sơn', 'nhạc Trịnh'], ['Hoàng Dũng', 'Hoàng Dũng', 'ballad'], ['Hoàng Thùy Linh', 'Hoàng Thùy Linh', 'pop dân gian'],
+    ['Mỹ Tâm', 'Mỹ Tâm', 'pop'], ['Cá Hồi Hoang', 'Cá Hồi Hoang', 'indie rock']]],
+  ['Không lời', [['Ludovico Einaudi', 'Ludovico Einaudi', 'piano'], ['Yiruma River Flows in You', 'Yiruma', 'piano'], ['Ryuichi Sakamoto Merry Christmas Mr Lawrence', 'Ryuichi Sakamoto', 'piano'],
+    ['Nujabes', 'Nujabes', 'jazz hip-hop'], ['Ghibli piano', 'Ghibli piano', 'nhạc phim'], ['Lofi Girl', 'Lofi Girl', 'lofi'], ['bossa nova jazz cafe', 'Bossa nova', 'quán cà phê'], ['acoustic guitar instrumental', 'Guitar mộc', 'acoustic']]],
+  ['Âu Mỹ nhẹ nhàng', [['Norah Jones', 'Norah Jones', 'jazz pop'], ['Laufey', 'Laufey', 'jazz trẻ'], ['Coldplay', 'Coldplay', 'pop rock'], ['Ed Sheeran acoustic', 'Ed Sheeran', 'acoustic'], ['Jack Johnson', 'Jack Johnson', 'acoustic biển']]]
+];
+const GT41_YT = [['THE FIRST TAKE', 'THE FIRST TAKE', 'Kênh Nhật: ca sĩ hát một lần, không cắt ghép (YOASOBI, LiSA, Aimer…).'],
+  ['NPR Tiny Desk Concert', 'Tiny Desk', 'Mini concert ngay tại bàn làm việc, âm thanh mộc.'],
+  ['COLORSxSTUDIOS', 'COLORS', 'Nghệ sĩ mới khắp thế giới, phòng thu một màu.'],
+  ['Hà Anh Tuấn live concert', 'Hà Anh Tuấn live', 'Concert nhẹ nhàng, hợp buổi tối thư giãn.'],
+  ['Joe Hisaishi live concert Ghibli', 'Hisaishi live', 'Dàn nhạc chơi nhạc phim Ghibli.']];
+try{ if(!YTM_C.some(x => x[0] === 'giai-tri')) YTM_C.push(['giai-tri', 'Giải trí', []]); }catch(e){}
+function gt41Html(){
+  const all = [].concat(...GT41.map(g => g[1])), r = all[Math.floor(Math.random() * all.length)];
+  const a = x => '<a href="' + ytmQ(x[0]) + '" target="_blank" rel="noopener">' + esc(x[1]) + ' <small>' + esc(x[2]) + '</small></a>';
+  return '<div class="gt41"><a class="btn small primary gt-rnd" href="' + ytmQ(r[0]) + '" target="_blank" rel="noopener">🎲 Nghe thử ngẫu nhiên: ' + esc(r[1]) + '</a>' +
+    GT41.map(g => '<h4>' + g[0] + '</h4><div class="ytm-q">' + g[1].map(a).join('') + '</div>').join('') +
+    '<p class="small muted" style="margin-top:8px">Mở YouTube Music tại nghệ sĩ hoặc bài đó; bấm <b>Radio</b> (hoặc “Bắt đầu radio”) để YouTube Music tự nối các bài cùng gu, càng nghe càng hợp với bạn.</p></div>';
+}
+const _ytm41 = ytmHtml;
+ytmHtml = function(def){
+  const pk = (UI.ytmCs || {})[def], c = (pk && YTM_C.some(x => x[0] === pk)) ? pk : def;
+  let h = _ytm41(def);
+  if(c === 'giai-tri') h = h.replace('<div class="ytm-q"></div>', gt41Html());
+  return h;
+};
+const _yt41 = yt39Row;
+yt39Row = function(c){
+  if(c !== 'giai-tri') return _yt41(c);
+  return '<div class="yt40"><p class="small" style="margin:12px 0 6px"><b>Trên app YouTube</b> <span class="muted">(Premium: không quảng cáo, tắt màn hình vẫn nghe)</span></p><div class="ytm-q">' +
+    GT41_YT.map(x => '<a href="https://www.youtube.com/results?search_query=' + encodeURIComponent(x[0]) + '" target="_blank" rel="noopener">' + esc(x[1]) + '</a>').join('') + '</div>' +
+    '<details><summary>Các kênh này là gì</summary><ul>' + GT41_YT.map(x => '<li><b>' + esc(x[1]) + ':</b> ' + esc(x[2]) + '</li>').join('') + '</ul></details></div>';
 };
 try{ if(S.profile) renderAll(); }catch(e){}
 

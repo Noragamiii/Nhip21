@@ -7,16 +7,16 @@
  "display": "standalone",
  "orientation": "any",
  "background_color": "#FFF8EF",
- "theme_color": "#4C5FEF",
+ "theme_color": "#4B5BEA",
  "lang": "vi",
  "icons": [
   {
-   "src": "icon-180.png",
+   "src": "icon-180.png?v=42",
    "sizes": "180x180",
    "type": "image/png"
   },
   {
-   "src": "icon-512.png",
+   "src": "icon-512.png?v=42",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
